@@ -719,7 +719,9 @@ async function decodeClip(c){const b=await getClip(c.id);if(!b)return null;try{c
    or a track from the device. It plays at full level on the cards and drops low under every answer, so the kids are heard. */
 const MUSIC_STYLES={
   sneak:{name:"התגנבות",sub:"פיציקטו על קצות האצבעות",bpm:112},
-  bounce:{name:"קופצני",sub:"טובה ובס, קומי ושמח",bpm:126}};
+  bounce:{name:"קופצני",sub:"טובה ובס, קומי ושמח",bpm:126},
+  detective:{name:"בלש",sub:"בס מהלך, מברשות וחצוצרה עמומה",bpm:96},
+  mischief:{name:"שובבי",sub:"קסילופון וקלרינט מהיר",bpm:138}};
 const DUCKS={low:{n:"כמעט לא שומעים",v:.1},bed:{n:"שטיח",v:.22},more:{n:"מורגש",v:.35}};
 const MUSK="ylsh.music";
 function musLib(){try{return JSON.parse(localStorage.getItem(MUSK)||"[]")}catch(e){return[]}}
@@ -771,12 +773,36 @@ function songBounce(ac,o,b){const e=b/2,bar=b*4;   /* F major, oom-pah */
     for(let i=0;i<4;i++)iHit(ac,o,t0+i*b+e,"highpass",8000,.7,.04,.03,.3);
     [1,3].forEach(i=>iHit(ac,o,t0+i*b,"bandpass",1800,1,.1,.05,-.1));
     if(k===7){iBlock(ac,o,t0+3*b,600,.1);iBlock(ac,o,t0+3*b+e,900,.1)}}}
+function iUpright(ac,o,m,t,lvl){const f=NOTE(m),x=ac.createOscillator(),y=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();x.type="triangle";y.type="sine";x.frequency.value=f;y.frequency.value=f*2;
+  const yg=ac.createGain();yg.gain.value=.3;lp.type="lowpass";lp.frequency.setValueAtTime(f*6,t);lp.frequency.exponentialRampToValueAtTime(f*2.5,t+.25);x.connect(lp);y.connect(yg);yg.connect(lp);lp.connect(g);g.connect(o);
+  nEnv(g,t,.006,lvl,.5);x.start(t);y.start(t);x.stop(t+.6);y.stop(t+.6)}
+function iXylo(ac,o,m,t,lvl,pan){const f=NOTE(m),g=ac.createGain();[[1,1,.35],[3.93,.35,.08],[9.2,.12,.03]].forEach(([h,a,d])=>{const x=ac.createOscillator(),xg=ac.createGain();x.type="sine";x.frequency.value=f*h;nEnv(xg,t,.001,a,d+.05);x.connect(xg);xg.connect(g);x.start(t);x.stop(t+d+.2)});
+  g.gain.value=lvl;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(o)}else g.connect(o)}
+function songDetective(ac,o,b){const e=b/2,bar=b*4,sw=e*.16;   /* E minor, walking bass, brushes, muted horn (original tune) */
+  const mel=[[_,64,67,_,70,_,71,_],[_,_,_,_,64,_,_,_],[_,69,72,_,75,_,76,_],[_,_,_,_,69,_,_,_],[_,71,74,_,75,74,71,_],[69,_,66,_,_,_,_,_],[_,64,67,_,70,71,70,67],[64,_,_,_,_,_,_,_]];
+  const bass=[[40,43,45,46],[47,46,45,43],[45,48,50,51],[52,50,48,47],[47,51,54,53],[52,51,50,49],[40,47,45,43],[42,43,44,46]];
+  for(let r=0;r<2;r++)for(let k=0;k<8;k++){const t0=(r*8+k)*bar;
+    bass[k].forEach((m,i)=>iUpright(ac,o,m,t0+i*b,.26));
+    mel[k].forEach((m,i)=>{if(m==null)return;const t=t0+i*e+(i%2?sw:0);iClar(ac,o,m,t,e*.9,.055,.25);if(r===1)iPizz(ac,o,m+12,t,.06,-.35)});
+    for(let i=0;i<4;i++){iHit(ac,o,t0+i*b,"highpass",9000,.6,.09,.022,.35);if(i%2)iHit(ac,o,t0+i*b+e+sw,"highpass",9000,.6,.06,.016,.35)}
+    [1,3].forEach(i=>iHit(ac,o,t0+i*b,"bandpass",2600,.5,.2,.04,-.2));
+    if(r===1)[1,3].forEach(i=>iHit(ac,o,t0+i*b,"bandpass",1500,3,.03,.05,-.4))}}
+function songMischief(ac,o,b){const e=b/2,bar=b*4;   /* A minor, quick xylophone mischief */
+  const mel=[[69,72,76,72,69,72,76,_],[74,72,71,69,68,_,64,_],[69,72,76,79,77,76,74,_],[72,71,69,_,64,_,_,_],[76,_,77,76,75,76,_,_],[81,_,79,77,76,74,72,_],[71,72,74,76,77,78,79,80],[81,_,69,_,_,_,57,_]];
+  const bass=[[45,52,45,52],[40,47,40,44],[45,52,45,52],[40,47,40,47],[38,45,38,45],[45,52,45,52],[40,44,47,44],[45,40,45,null]];
+  for(let r=0;r<2;r++)for(let k=0;k<8;k++){const t0=(r*8+k)*bar;
+    bass[k].forEach((m,i)=>{if(m!=null)iBassoon(ac,o,m,t0+i*b,b*.32,.12)});
+    mel[k].forEach((m,i)=>{if(m==null)return;const t=t0+i*e;iXylo(ac,o,m,t,.32,-.2);if(r===1)iClar(ac,o,m-12,t,e*.6,.04,.3)});
+    [1,3].forEach(i=>iBlock(ac,o,t0+i*b,760,.07,.35));
+    for(let i=0;i<8;i++)if(i%2)iHit(ac,o,t0+i*e,"highpass",7500,.7,.03,.022,-.3);
+    if(k===7)[0,1,2,3].forEach(i=>iXylo(ac,o,84+i*2,t0+6*e+i*e/4,.12,.4))}}
+const SONGS={sneak:songSneak,bounce:songBounce,detective:songDetective,mischief:songMischief};
 /* render a built-in track once, with its tail folded back to the start so it loops without a seam */
 const MUSBUF={};
 async function builtIn(style,sr){const key=style+sr;if(MUSBUF[key])return MUSBUF[key];
   const b=60/MUSIC_STYLES[style].bpm,len=16*4*b,tail=2,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   const oc=new OC(2,Math.ceil((len+tail)*sr),sr),bus=oc.createGain();bus.gain.value=1;const lim=limiter(oc);bus.connect(lim);lim.connect(oc.destination);
-  (style==="bounce"?songBounce:songSneak)(oc,bus,b);
+  (SONGS[style]||songSneak)(oc,bus,b);
   const full=await new Promise((res,rej)=>{oc.oncomplete=e=>res(e.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(res,rej)});
   const n=Math.round(len*sr),out=audioCtx().createBuffer(2,n,sr);
   for(let c=0;c<2;c++){const s=full.getChannelData(c),d=out.getChannelData(c);d.set(s.subarray(0,n));for(let i=n;i<s.length&&i-n<n;i++)d[i-n]+=s[i]}
