@@ -152,10 +152,11 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
 
 /* camera: the film is sideways (16:9). Sideways, the buttons go to the side and the picture gets all the height. */
 #cam{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;background:#100e2b}
-.camq{margin:0 12px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:var(--c);color:var(--ink);border:3px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.35);min-width:0}
+.camq{--qh:104px;height:var(--qh);box-sizing:border-box;overflow:hidden;margin:0 12px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:var(--c);color:var(--ink);border:3px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.35);min-width:0}
 .camq .n{flex:none;font-weight:900;font-size:14px;padding:4px 10px;border-radius:99px;background:var(--ink);color:#fff;white-space:nowrap}
-.camq .q{flex:1;min-width:0;font-weight:900;font-size:clamp(20px,3.2vw,38px);line-height:1.15}
-.camq.mini .q{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camq .q{flex:1;min-width:0;max-height:100%;overflow:hidden;font-weight:900;font-size:26px;line-height:1.15}
+.camq.mini{--qh:48px}
+.camq.mini .q{font-size:16px!important;white-space:nowrap;text-overflow:ellipsis}
 .camq .hide{flex:none;font-size:13px;font-weight:800;padding:6px 10px;border-radius:10px;background:rgba(29,26,77,.15)}
 .cstage{position:relative;min-height:0;display:flex;padding:8px 12px}
 .cbox{position:relative;flex:1;min-width:0;min-height:0;background:#000;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.15)}
@@ -175,8 +176,8 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
 .meter{width:70px;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;flex:none}
 .meter i{display:block;height:100%;width:0;background:var(--mint);border-radius:6px;transition:width .05s}
 .meter i.hot{background:var(--sun)}.meter i.clip{background:var(--rec)}
-.meter.big{width:100%;height:22px;border-radius:12px;border:3px solid var(--ink);background:var(--paper)}
-.camctl{display:flex;align-items:center;justify-content:center;gap:22px;padding:6px 14px calc(var(--sb) + 14px)}
+.meter.mbig{width:100%;height:22px;border-radius:12px;border:3px solid var(--ink);background:var(--paper)}
+.camctl{display:flex;align-items:center;justify-content:center;gap:22px;padding:6px 14px calc(var(--sb) + 14px);min-height:calc(var(--sb) + 126px);box-sizing:border-box}
 .shutter{width:86px;height:86px;border-radius:50%;border:5px solid #fff;display:grid;place-items:center;flex:none}
 .shutter i{width:64px;height:64px;border-radius:50%;background:var(--rec);transition:all .2s}
 .shutter.on i{width:34px;height:34px;border-radius:9px}
@@ -187,34 +188,43 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
 .cdots button{width:34px;height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.35);font-weight:900;font-size:14px;color:#fff}
 .cdots button.on{background:var(--c);color:var(--ink);border-color:var(--c)}
 .cdots button.cur{outline:3px solid #fff;outline-offset:2px}
-.creview{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:6px 14px calc(var(--sb) + 14px)}
+.creview{display:flex;gap:12px;justify-content:center;align-content:center;flex-wrap:wrap;padding:6px 14px calc(var(--sb) + 14px);min-height:calc(var(--sb) + 126px);box-sizing:border-box}
 .creview .btn{min-width:150px}
 .cfin{position:absolute;inset:0;display:grid;place-items:center;background:rgba(16,14,43,.92);text-align:center;padding:20px;z-index:4;overflow:auto}
 .cfin h2{font-size:clamp(26px,5vw,48px);margin-bottom:8px}
 @media (orientation:landscape){
-  #cam{grid-template-columns:minmax(0,1fr) 132px;grid-template-rows:auto auto minmax(0,1fr) auto}
-  #cam .ltop{grid-column:1 / span 2;grid-row:1}
-  #cam .camq{grid-column:1;grid-row:2}
-  #cam .cstage{grid-column:1;grid-row:3}
-  #cam .cdots{grid-column:1;grid-row:4}
-  #cam .camctl,#cam .creview{grid-column:2;grid-row:2 / span 3;flex-direction:column;flex-wrap:nowrap;gap:16px;padding:8px 12px calc(var(--sb) + 10px) 0}
+  #cam{display:block;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+  #cam .ltop{display:contents}
+  #cam #camGroup{display:none}
+  #cam .cstage{position:absolute;inset:0;padding:0}
+  #cam .cbox{border:0;border-radius:0}
+  #cam .lx{position:absolute;z-index:6;top:calc(var(--st) + 10px);left:calc(var(--sl) + 12px);background:rgba(16,14,43,.6)}
+  #cam .mic{position:absolute;z-index:6;top:calc(var(--st) + 14px);left:calc(var(--sl) + 68px);max-width:210px;background:rgba(16,14,43,.6)}
+  #cam .mic.warn{background:rgba(255,91,58,.9)}
+  #cam .camq{--qh:84px;position:absolute;z-index:5;margin:0;top:calc(var(--st) + 8px);right:calc(var(--sr) + 12px);left:calc(var(--sl) + 292px);opacity:.94}
+  #cam .camq.mini{--qh:46px}
+  #cam .camctl,#cam .creview{position:absolute;z-index:5;left:var(--sl);top:calc(var(--st) + 64px);bottom:0;width:136px;min-height:0;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:16px;padding:6px 10px calc(var(--sb) + 10px);background:linear-gradient(to right,rgba(16,14,43,.6),rgba(16,14,43,0))}
   #cam .creview .btn{min-width:0;width:100%;font-size:15px;padding:8px 6px;min-height:58px}
+  #cam .cdots{position:absolute;z-index:5;bottom:calc(var(--sb) + 10px);left:calc(var(--sl) + 150px);right:130px;padding:0}
+  #cam .recb{top:auto;left:auto;bottom:calc(var(--sb) + 12px);right:calc(var(--sr) + 12px)}
+  #cam .camhas{bottom:calc(var(--sb) + 60px);left:calc(var(--sl) + 150px)}
+  #cam .cfin{z-index:8}
 }
 @media (orientation:landscape) and (max-height:560px){
-  #cam .ltop{padding:calc(var(--st) + 4px) 10px 4px}
-  #cam .lx{width:38px;height:38px;font-size:18px}
-  #cam .camq{padding:5px 10px;border-width:2px;border-radius:12px;box-shadow:none}
-  #cam .camq .q{font-size:18px}
-  #cam .cstage{padding:6px 8px}
-  #cam .cdots{padding-bottom:4px}
-  #cam .cdots button{width:28px;height:28px;font-size:12px}
-  #cam .camctl{gap:8px}
-  #cam .shutter{width:68px;height:68px;border-width:4px}
-  #cam .shutter i{width:50px;height:50px}
+  #cam .lx{width:38px;height:38px;font-size:18px;top:calc(var(--st) + 8px)}
+  #cam .mic{top:calc(var(--st) + 10px);left:calc(var(--sl) + 58px);max-width:170px;font-size:12px;padding:5px 10px}
+  #cam .meter{width:48px}
+  #cam .camq{--qh:56px;padding:5px 10px;border-width:2px;border-radius:12px;box-shadow:none;left:calc(var(--sl) + 240px);top:calc(var(--st) + 6px)}
+  #cam .camq.mini{--qh:40px}
+  #cam .camq .n{font-size:12px;padding:3px 8px}
+  #cam .camctl,#cam .creview{top:calc(var(--st) + 52px);width:116px;gap:8px}
+  #cam .shutter{width:64px;height:64px;border-width:4px}
+  #cam .shutter i{width:46px;height:46px}
   #cam .cside{min-width:0;font-size:11px}
   #cam .cside .ib{width:38px;height:38px}
-  #cam .creview{gap:8px}
   #cam .creview .btn{min-height:44px;font-size:13px}
+  #cam .cdots{left:calc(var(--sl) + 126px);bottom:calc(var(--sb) + 6px)}
+  #cam .cdots button{width:28px;height:28px;font-size:12px}
 }
 
 /* trim */
@@ -801,10 +811,13 @@ const looksInternal=l=>/ipad|iphone|built-?in|internal|פנימי|מובנה/i.t
 const Cam={g:null,qi:0,stream:null,rec:null,take:null,facing:"environment",an:null,mraf:0,big:true,
   async open(gid,qi){Player.stop();unlockAudio();this.g=P.groups.find(x=>x.id===gid);this.qi=qi;this.take=null;$("#cam").hidden=false;$("#camFin").hidden=true;document.body.classList.add("noscroll");this.fill();this.mode("shoot");await wakeOn();await this.start()},
   fill(){const g=this.g,q=P.qs[this.qi];$("#camGroup").textContent=g.name+(g.kids.length?" · "+joinNames(g.kids):"");
-    $("#camQn").textContent=`שאלה ${this.qi+1} מתוך ${P.qs.length}`;$("#camQ").style.setProperty("--c",qcol(this.qi));$("#camQtext").textContent=q.text;
+    $("#camQn").textContent=`שאלה ${this.qi+1} מתוך ${P.qs.length}`;$("#camQ").style.setProperty("--c",qcol(this.qi));$("#camQtext").textContent=q.text;this.fitQ();
     $("#camDots").innerHTML=P.qs.map((x,i)=>`<button data-cq="${i}" class="${i===this.qi?"cur":""} ${g.clips[x.id]?"on":""}" style="--c:${qcol(i)}" aria-label="שאלה ${i+1}">${i+1}</button>`).join("");
     $("#camHas").hidden=!g.clips[q.id]||!!this.rec},
-  mode(m){setTimeout(()=>this.rot(),0);$("#camCtl").hidden=m!=="shoot";$("#camRev").hidden=m!=="review";$("#camDots").style.visibility=m==="shoot"?"visible":"hidden"},
+  fitQ(){const box=$("#camQ"),el=$("#camQtext");if(!box||$("#cam").hidden)return;if(box.classList.contains("mini")){el.style.fontSize="";return}
+    const land=innerWidth>innerHeight,max=land?(innerHeight<=560?22:34):Math.min(38,Math.max(20,innerWidth*.055));
+    for(let s=max;s>=12;s--){el.style.fontSize=s+"px";if(el.scrollHeight<=el.clientHeight+1)break}},
+  mode(m){setTimeout(()=>{this.rot();this.fitQ()},0);$("#camCtl").hidden=m!=="shoot";$("#camRev").hidden=m!=="review";$("#camDots").style.visibility=m==="shoot"?"visible":"hidden"},
   async start(){this.stopStream();const v=$("#camVideo");v.classList.toggle("mirror",this.facing==="user");$("#camErr").hidden=true;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return this.fail("הדפדפן לא מאפשר גישה למצלמה. אפשר להביא סרטון מהגלריה.");
     const vc={facingMode:{ideal:this.facing},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
@@ -856,13 +869,13 @@ const Cam={g:null,qi:0,stream:null,rec:null,take:null,facing:"environment",an:nu
   redo(){this.clearReview();this.take=null;this.mode("shoot");this.fill();if(!this.stream)this.start()}
 };
 $("#shutter").onclick=()=>Cam.record();
-addEventListener("resize",()=>Cam.rot());addEventListener("orientationchange",()=>setTimeout(()=>Cam.rot(),300));
+addEventListener("resize",()=>{Cam.rot();Cam.fitQ()});addEventListener("orientationchange",()=>setTimeout(()=>{Cam.rot();Cam.fitQ()},300));
 $("#camClose").onclick=()=>Cam.close();
 $("#camKeep").onclick=()=>Cam.keep(false);
 $("#camTrim").onclick=()=>Cam.keep(true);
 $("#camRedo").onclick=()=>Cam.redo();
 $("#camFlip").onclick=()=>{if(Cam.rec)return;Cam.facing=Cam.facing==="user"?"environment":"user";Cam.start()};
-$("#camQhide").onclick=()=>{const q=$("#camQ");q.classList.toggle("mini");$("#camQhide").textContent=q.classList.contains("mini")?"הגדלה":"הקטנה"};
+$("#camQhide").onclick=()=>{const q=$("#camQ");q.classList.toggle("mini");$("#camQhide").textContent=q.classList.contains("mini")?"הגדלה":"הקטנה";Cam.fitQ()};
 $("#camDots").onclick=e=>{const b=e.target.closest("[data-cq]");if(!b||Cam.rec||Cam.take)return;Cam.qi=+b.dataset.cq;Cam.fill()};
 $("#camGallery").onclick=()=>{if(Cam.rec)return;PICK={gid:Cam.g.id,qid:P.qs[Cam.qi].id,fromCam:true};const f=$("#file");f.value="";f.click()};
 $("#camMic").onclick=()=>{if(!Cam.rec)micSheet(true)};
@@ -1001,7 +1014,7 @@ $("#saveBtn").onclick=()=>{if(last)saveFile(last.blob,last.name,$("#doneMsg"),"s
 
 /* ============ MIC CHECK ============ */
 async function micSheet(fromCam){let st=null,raf=0;const own=!fromCam;
-  info("בדיקת מיקרופון",`<p>מחברים את המיקרופון לאייפד, ומדברים לתוכו. הפס צריך לזוז.</p><p style="font-weight:800;font-size:19px;margin:12px 0 6px" id="mcName">…</p><div class="meter big"><i id="mcBar"></i></div><div class="mics" id="mcList"></div>
+  info("בדיקת מיקרופון",`<p>מחברים את המיקרופון לאייפד, ומדברים לתוכו. הפס צריך לזוז.</p><p style="font-weight:800;font-size:19px;margin:12px 0 6px" id="mcName">…</p><div class="meter mbig"><i id="mcBar"></i></div><div class="mics" id="mcList"></div>
     <p class="small muted">באייפד, מיקרופון שמחובר בכבל נבחר לבד. אם כתוב כאן "iPad Microphone", המיקרופון החיצוני לא מזוהה: מנתקים, מחברים שוב, וסוגרים ופותחים את הבדיקה.</p>`);
   const run=async()=>{cancelAnimationFrame(raf);if(st&&own)st.getTracks().forEach(t=>t.stop());let mic=null;try{mic=localStorage.getItem(MICK)}catch(e){}
     try{if(fromCam&&Cam.stream&&Cam.stream.getAudioTracks()[0])st=Cam.stream;else st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(mic?{deviceId:{ideal:mic}}:{})}})}
