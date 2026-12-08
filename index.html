@@ -431,7 +431,7 @@ let saveT=0;
 function saveAll(){if(P)P.at=Date.now();try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){toast("אין מקום לשמור במכשיר.")}}
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveAll,350)}
 function newProj(){return{pid:uid(),at:Date.now(),made:Date.now(),title:"יש לי שאלה",sub:"",endLine:"תודה לכל מי ששאל וענה!",credit:"סדנת קולנוע עם גל זיו",
-  qs:DEF_Q.map(t=>({id:uid(),text:t})),groups:[],order:{},omode:"filmed",names:true,sfx:true,q:"sd"}}
+  qs:DEF_Q.map(t=>({id:uid(),text:t})),groups:[],order:{},omode:"filmed",names:"kids",sfx:true,q:"sd"}}
 const projList=()=>Object.values(PR).sort((a,b)=>b.at-a.at);
 const answers=p=>p.groups.reduce((a,g)=>a+p.qs.filter(q=>g.clips[q.id]).length,0);
 const clipLen=c=>Math.max(.5,(c.out??c.dur)-(c.in||0));
@@ -585,8 +585,10 @@ function drawQ(ctx,W,H,t,d,qi,text){const u=H/720,col=qcol(qi),R=rnd(31+qi*17);
     sticker(ctx,()=>bubble(ctx,-bw/2,-bh/2,bw,bh,40*u,1,46*u),"#fff",C.ink,6*u,10*u);
     ft.lines.forEach((l,i)=>txt(ctx,l,0,-bh/2+pad*.75+lh*(i+.5),ft.s,800,C.ink,"center",ease((t-.35-i*.12)/.35)));ctx.restore()}}
 
-function lowerThird(ctx,W,H,lt,s){if(!P.names)return;const u=H/720,g=s.g,end=Math.min(5.6,s.d-.25);const k=Math.min(ease((lt-.3)/.45),ease((end-lt)/.35));if(k<=0)return;
-  const kids=(g.kids||[]).filter(x=>String(x||"").trim()),main=kids.length?joinNames(kids):g.name,second=kids.length?g.name:"";
+const capMode=()=>P.names===true||P.names==null?"kids":P.names===false?"none":P.names;
+function lowerThird(ctx,W,H,lt,s){const mode=capMode();if(mode==="none")return;const u=H/720,g=s.g,end=Math.min(5.6,s.d-.25);const k=Math.min(ease((lt-.3)/.45),ease((end-lt)/.35));if(k<=0)return;
+  const kidsL=(g.kids||[]).filter(x=>String(x||"").trim());if(mode==="kids"&&!kidsL.length)return;
+  const kids=mode==="group"?[]:kidsL,main=kids.length?joinNames(kids):g.name,second=kids.length?g.name:"";
   ctx.font=`800 ${38*u}px ${FF}`;let mw=ctx.measureText(main).width;ctx.font=`500 ${24*u}px ${FF}`;const sw=second?ctx.measureText(second).width:0;
   const tw=Math.min(W*.62,Math.max(mw,sw)),bh=(second?100:74)*u,sq=bh,bw=tw+sq+44*u,right=W-48*u-(1-k)*(bw+80*u),top=H-56*u-bh;
   ctx.save();ctx.globalAlpha=clamp(k*1.4,0,1);
@@ -599,7 +601,7 @@ function lowerThird(ctx,W,H,lt,s){if(!P.names)return;const u=H/720,g=s.g,end=Mat
   else txt(ctx,fm.lines.join(" "),tx,top+bh/2+2*u,fm.s,800,C.ink,"right");
   ctx.restore()}
 
-function allNames(){const n=[];P.groups.forEach(g=>{const k=(g.kids||[]).map(x=>String(x||"").trim()).filter(Boolean);if(k.length)n.push(...k);else if(P.qs.some(q=>g.clips[q.id]))n.push(g.name)});return n}
+function allNames(){const n=[];P.groups.forEach(g=>{const k=(g.kids||[]).map(x=>String(x||"").trim()).filter(Boolean);if(k.length)n.push(...k)});return n}
 function drawEnd(ctx,W,H,t,d){const u=H/720,R=rnd(99);
   ctx.fillStyle=C.ink;ctx.fillRect(0,0,W,H);
   const cols=[C.coral,C.sun,C.mint,C.pink,C.sky];
@@ -902,7 +904,8 @@ function renderPanel(){const qsW=P.qs.map((q,i)=>({q,i,o:orderFor(q)})).filter(x
   ${qsW.map(({q,i,o})=>`<div class="oq" data-oq="${q.id}" style="--c:${qcol(i)}"><div class="oh"><i>${i+1}</i><span>${esc(q.text)}</span></div>${o.map(gid=>{const g=P.groups.find(x=>x.id===gid),c=g.clips[q.id];
     return`<div class="orow" data-gid="${gid}"><span class="hd" aria-label="גרירה">⠿</span>${c.thumb?`<img src="${c.thumb}" alt="">`:`<span class="noimg"></span>`}<span class="on">${esc(g.name)}<small>${esc(joinNames(g.kids))} ${mmss(clipLen(c))}</small></span><button class="star" data-act="fav" data-q="${q.id}" data-g="${gid}" aria-label="לסוף">★</button></div>`}).join("")}</div>`).join("")}
   <h3>על המסך</h3>
-  <div class="tg"><span>כתובית עם שמות הילדים</span><button class="sw ${P.names?"on":""}" data-tg="names" aria-label="כתובית"></button></div>
+  <div class="tg" style="padding-bottom:4px"><span>כתובית בתחתית התשובה</span></div><div class="seg"><button data-cap="kids" class="${capMode()==="kids"?"on":""}">שמות הילדים</button><button data-cap="group" class="${capMode()==="group"?"on":""}">שם הקבוצה</button><button data-cap="none" class="${capMode()==="none"?"on":""}">בלי כתובית</button></div>
+  <p class="small muted" style="margin:6px 0 4px">${capMode()==="kids"?"קבוצה בלי שמות: בלי כתובית בכלל.":capMode()==="group"?"רק \"קבוצה 1\", \"קבוצה 2\"…":"בלי שמות ובלי מסגרת על התשובות."}</p>
   <div class="tg"><span>צלילים בכרטיסים</span><button class="sw ${P.sfx?"on":""}" data-tg="sfx" aria-label="צלילים"></button></div>
   <label class="fl">שם הסרט<input data-pf="title" value="${esc(P.title)}" maxlength="60"></label>
   <label class="fl">שורה מתחת לשם<input data-pf="sub" value="${esc(P.sub)}" maxlength="80" placeholder="סדנת קולנוע · כיתה ה׳2 · דצמבר 2026"></label>
@@ -918,6 +921,7 @@ $("#ppanel").addEventListener("click",e=>{const b=e.target.closest("button");if(
   if(b.dataset.act==="reshuffle"){shuffleAll();saveAll();renderPanel();return}
   if(b.dataset.act==="fav"){const q=P.qs.find(x=>x.id===b.dataset.q);const o=orderFor(q).filter(x=>x!==b.dataset.g);o.push(b.dataset.g);P.qs.forEach(x=>{P.order[x.id]=orderFor(x)});P.order[q.id]=o;P.omode="mine";saveAll();renderPanel();toast("★ התשובה הזו נסגרת את השאלה");return}
   if(b.dataset.tg){P[b.dataset.tg]=!P[b.dataset.tg];saveAll();b.classList.toggle("on",P[b.dataset.tg]);still();return}
+  if(b.dataset.cap){P.names=b.dataset.cap;saveAll();renderPanel();still();return}
   if(b.dataset.qq){P.q=b.dataset.qq;saveAll();renderPanel();return}});
 $("#ppanel").addEventListener("input",e=>{const k=e.target.dataset.pf;if(!k)return;P[k]=e.target.value;saveSoon();clearTimeout(still._t);still._t=setTimeout(still,250)});
 /* drag to reorder (fingers or mouse) */
@@ -1018,7 +1022,7 @@ $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-
   if(g==="share"){try{if(navigator.share){await navigator.share({title:"יש לי שאלה",text:"מצלמים ראיונות של ילדים בסדנה, והסרט נערך לבד.",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(err){toast(APP_URL,5000)}return}
   if(g==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt();return}installSheet();return}
-  if(g==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון</li><li>כותבים את השאלות של הסדנה (5 מוכנות, אפשר לשנות)</li><li>קבוצה של 1 עד 5 ילדים: השאלה מופיעה בגדול, מצלמים תשובה, ועוברים לבאה</li><li>חיתוך מהיר לכל תשובה: "התחלה כאן" ו"סוף כאן", או גרירה</li><li>הסרט נערך לבד: פתיחה, כרטיס לכל שאלה, כל התשובות, וסיום עם השמות</li><li>סדר התשובות: כמו שצולם, ערבוב, או הסדר שלכם, עם ★ לתשובה הכי טובה בסוף</li><li>כתובית עם שמות הילדים</li><li>בדיקת מיקרופון, כדי לראות שהמיקרופון החיצוני מחובר</li></ul></div>`);return}
+  if(g==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון</li><li>כותבים את השאלות של הסדנה (5 מוכנות, אפשר לשנות)</li><li>קבוצה של 1 עד 5 ילדים: השאלה מופיעה בגדול, מצלמים תשובה, ועוברים לבאה</li><li>חיתוך מהיר לכל תשובה: "התחלה כאן" ו"סוף כאן", או גרירה</li><li>הסרט נערך לבד: פתיחה, כרטיס לכל שאלה, כל התשובות, וסיום עם השמות</li><li>סדר התשובות: כמו שצולם, ערבוב, או הסדר שלכם, עם ★ לתשובה הכי טובה בסוף</li><li>כתובית בתחתית התשובה: שמות הילדים, שם הקבוצה, או בלי כתובית. קבוצה בלי שמות לא מקבלת מסגרת ריקה</li><li>מהגלריה: סרטון שצולם במצלמה הרגילה, גם במקום תשובה שכבר צולמה</li><li>בדיקת מיקרופון, כדי לראות שהמיקרופון החיצוני מחובר</li></ul></div>`);return}
   if(g==="about"){info("אודות ופרטיות",`<p><b>יש לי שאלה</b> היא מצלמה לסדנאות קולנוע: כותבים שאלות, מצלמים קבוצות של ילדים עונות, והסרט נערך לבד, שאלה אחרי שאלה.</p>
     <p><b>פרטיות:</b> הצילומים נשמרים רק במכשיר הזה. שום דבר לא נשלח לשרת. מצלמים ילדים רק באישור ההורים.</p>
     <p><b>גרפיקה וצלילים:</b> נוצרו בתוך האפליקציה. הגופן: Rubik (רישיון חופשי, Google Fonts).</p>
