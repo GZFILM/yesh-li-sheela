@@ -20,7 +20,7 @@
 :root{--cream:#fff3dd;--paper:#fffaf1;--ink:#1d1a4d;--ink2:#4d4978;--faint:#8f8bb0;--coral:#ff5b3a;--sun:#ffc23d;--mint:#3ccfb0;--pink:#ff8fb6;--sky:#5b8cff;--rec:#ff2d3a;
   --f:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sh:4px 4px 0 var(--ink)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.45}
+html,body{margin:0;overflow-x:hidden;overflow-x:clip;max-width:100%;background:var(--cream);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.45}
 body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none;background-image:radial-gradient(rgba(29,26,77,.075) 1.5px,transparent 1.7px);background-size:24px 24px}
 body.noscroll{overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
@@ -336,8 +336,8 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
 #toast{position:fixed;left:50%;bottom:calc(var(--sb) + 26px);translate:-50% 30px;z-index:90;max-width:min(92vw,560px);padding:12px 20px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:all .25s;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
 #toast.on{opacity:1;translate:-50% 0}
 #scrim{position:fixed;inset:0;z-index:50;background:rgba(16,14,43,.45)}
-#drawer{position:fixed;top:0;bottom:0;right:0;z-index:51;width:min(360px,88vw);background:var(--cream);border-left:3px solid var(--ink);padding:calc(var(--st) + 18px) 14px 20px;transform:translateX(105%);transition:transform .25s;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-#drawer.on{transform:none}
+#drawer{position:fixed;top:0;bottom:0;right:0;z-index:51;width:min(360px,88vw);background:var(--cream);border-left:3px solid var(--ink);padding:calc(var(--st) + 18px) 14px 20px;transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility 0s .25s;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+#drawer.on{transform:none;visibility:visible;transition:transform .25s,visibility 0s}
 .mi{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;text-align:right}
 .mi:active{background:#fff}
 @media (hover:hover){.mi:hover{background:#fff}}
