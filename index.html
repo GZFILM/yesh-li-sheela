@@ -750,7 +750,7 @@ function renderGroup(gid){const g=P.groups.find(x=>x.id===gid);if(!g)return rend
   <button class="btn rec" data-act="shoot" data-g="${g.id}" data-q="${miss<0?0:miss}">● ${miss<0?"צילום מחדש":miss===0?"מתחילים לצלם":"ממשיכים מ-שאלה "+(miss+1)}</button></div>
   <div class="alist">${P.qs.map((q,i)=>{const c=g.clips[q.id];return`<div class="arow"><div class="athumb" style="--c:${qcol(i)}">${c&&c.thumb?`<img src="${c.thumb}" alt="">`:i+1}${c?`<span class="du">${mmss(clipLen(c))}</span>`:""}</div>
     <div class="atext"><b>${esc(q.text)}</b><small>${c?`תשובה של ${mmss(clipLen(c))}${(c.in>.05||c.out<c.dur-.05)?` · נחתכה מ-${mmss(c.dur)}`:" · עוד לא נחתכה"}`:"עוד לא צולמה"}</small></div>
-    <div class="aact">${c?`<button class="btn sm sun" data-act="trim" data-g="${g.id}" data-q="${q.id}">✂ חיתוך</button><button class="btn sm" data-act="shoot" data-g="${g.id}" data-q="${i}">● שוב</button>`
+    <div class="aact">${c?`<button class="btn sm sun" data-act="trim" data-g="${g.id}" data-q="${q.id}">✂ חיתוך</button><button class="btn sm" data-act="shoot" data-g="${g.id}" data-q="${i}">● שוב</button><button class="btn sm" data-act="import" data-g="${g.id}" data-q="${q.id}">מהגלריה</button>`
       :`<button class="btn sm rec" data-act="shoot" data-g="${g.id}" data-q="${i}">● צילום</button><button class="btn sm" data-act="import" data-g="${g.id}" data-q="${q.id}">מהגלריה</button>`}</div></div>`}).join("")}</div>
   <p style="margin-top:26px"><button class="link danger" data-act="gdel" data-g="${g.id}">מחיקת הקבוצה</button></p>`}
 
@@ -1059,7 +1059,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="gdel"){const g=P.groups.find(x=>x.id===b.dataset.g);ask("למחוק את הקבוצה?",`${esc(g.name)} וכל התשובות שלה יימחקו מהמכשיר.`,"מחיקה",()=>{Object.values(g.clips).forEach(c=>delClip(c.id));P.groups=P.groups.filter(x=>x!==g);saveAll();go(renderBoard)});return}
   if(a==="shoot"){unlockAudio();Cam.open(b.dataset.g,+b.dataset.q);return}
   if(a==="trim"){Trim.open(b.dataset.g,b.dataset.q);return}
-  if(a==="import"){PICK={gid:b.dataset.g,qid:b.dataset.q};const f=$("#file");f.value="";f.click();return}
+  if(a==="import"){const pick=()=>{PICK={gid:b.dataset.g,qid:b.dataset.q};const f=$("#file");f.value="";f.click()};const g=P.groups.find(x=>x.id===b.dataset.g);
+    if(g&&g.clips[b.dataset.q])ask("להחליף את התשובה?","התשובה שצולמה לשאלה הזו תוחלף בסרטון מהגלריה.","בחירה מהגלריה",pick);else pick();return}
   if(a==="play"){openPlay();return}
 });
 document.addEventListener("input",e=>{if(!P)return;const t=e.target;
