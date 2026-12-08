@@ -824,7 +824,7 @@ const Player={pool:[mkVid(),mkVid()],run:null,
     want(from);if(firstA&&firstA.aud)await firstA.aud;if(firstA&&firstA.ready)await firstA.ready;
     drawFrame(ctx,W,H,S,from,elOf);
     if(record){const dest=ac.createMediaStreamDestination();master.connect(dest);const vs=cv.captureStream(30);const ms=new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]);
-      mime=pickMime(true);rec=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:record.bps,audioBitsPerSecond:160000}:{});rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)}}
+      mime=pickMime(true);rec=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:record.bps,audioBitsPerSecond:record.abps||160000}:{});rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)}}
     T0=ac.currentTime+.35-from;
     if(P.sfx)for(const s of S){if(s.t0<from-.05)continue;if(SND[s.k])try{SND[s.k](ac,fx,T0+s.t0)}catch(e){}}
     for(const s of A)if(s.buf)sched(s);
@@ -1080,9 +1080,10 @@ function renderPanel(){const qsW=P.qs.map((q,i)=>({q,i,o:orderFor(q)})).filter(x
   <label class="fl">שורה מתחת לשם<input data-pf="sub" value="${esc(P.sub)}" maxlength="80" placeholder="סדנת קולנוע · כיתה ה׳2 · דצמבר 2026"></label>
   <label class="fl">משפט בסיום<input data-pf="endLine" value="${esc(P.endLine)}" maxlength="70"></label>
   <label class="fl">קרדיט בסיום<input data-pf="credit" value="${esc(P.credit)}" maxlength="60"></label>
-  <h3>איכות</h3><div class="seg"><button data-qq="sd" class="${P.q!=="hd"?"on":""}">רגילה 720p</button><button data-qq="hd" class="${P.q==="hd"?"on":""}">גבוהה 1080p</button></div>
+  <h3>איכות</h3><div class="seg"><button data-qq="sd" class="${P.q!=="hd"&&P.q!=="wa"?"on":""}">רגילה 720p</button><button data-qq="hd" class="${P.q==="hd"?"on":""}">גבוהה 1080p</button><button data-qq="wa" class="${P.q==="wa"?"on":""}">לוואטסאפ</button></div>
+  ${P.q==="wa"?`<p class="small muted" style="margin:6px 0 0">קובץ קל, נשלח מהר ונראה טוב בטלפון. לעריכה ולהקרנה: "רגילה" או "גבוהה".</p>`:""}
   <div class="exp"><button class="btn pri wide" id="exportBtn" style="margin-top:18px"><span class="col">⬇ ייצוא הסרט<small id="expInfo"></small></span></button></div>`;
-  const T=totalOf(buildSegs(P,SCOPE));$("#expInfo").textContent=`MP4 · ${mmss(T)} דק׳ · הייצוא לוקח בערך את אותו זמן`;
+  const T=totalOf(buildSegs(P,SCOPE));{const z=SIZES[P.q||"sd"]||SIZES.sd;$("#expInfo").textContent=`MP4 · ${mmss(T)} דק׳ · בערך ${Math.max(1,Math.round((z.bps+z.abps)*T/8/1048576))}MB · הייצוא לוקח בערך את אותו זמן`}
   $("#scope").onchange=e=>{SCOPE=e.target.value;Player.stop();still();renderPanel()};
   $("#exportBtn").onclick=doExport}
 $("#ppanel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -1122,10 +1123,10 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){awayAt=Dat
 async function wakeOn(){try{if(!wake)wake=await navigator.wakeLock.request("screen")}catch(e){wake=null}}
 function wakeOff(){try{wake&&wake.release()}catch(e){}wake=null}
 function busy(on,o={}){$("#busy").hidden=!on;if(!on)return;$("#busyEyebrow").textContent=o.eyebrow||"";$("#busyTitle").textContent=o.title||"";$("#busyNote").textContent=o.note||"";$("#busyBar").style.width="0";const b=$("#busyCancel");b.hidden=!o.cancel;b.onclick=()=>Player.stop()}
-const SIZES={sd:{w:1280,h:720,bps:5e6},hd:{w:1920,h:1080,bps:9e6}};
+const SIZES={sd:{w:1280,h:720,bps:5e6,abps:160000},hd:{w:1920,h:1080,bps:9e6,abps:160000},wa:{w:1280,h:720,bps:1.3e6,abps:96000,tag:" וואטסאפ"}};
 async function doExport(){unlockAudio();
   if(pickMime(true)===null||!HTMLCanvasElement.prototype.captureStream){info("אי אפשר לייצא כאן","<p>הדפדפן הזה לא יודע להקליט וידאו. באייפד פותחים ב-Safari.</p>");return}
-  Player.stop();const q=SIZES[P.q||"sd"],from=Date.now(),S=buildSegs(P,SCOPE),T=totalOf(S);
+  Player.stop();const q=SIZES[P.q||"sd"]||SIZES.sd,from=Date.now(),S=buildSegs(P,SCOPE),T=totalOf(S);
   busy(true,{eyebrow:"ייצוא",title:"הסרט נבנה",note:"משאירים את המסך דלוק ואת האפליקציה פתוחה, עד הסוף.",cancel:true});await wakeOn();
   const cv=document.createElement("canvas");cv.width=q.w;cv.height=q.h;
   const r=await Player.play({record:q,cv,scope:SCOPE,onTime:t=>{$("#busyBar").style.width=(t/T*100)+"%";$("#busyNote").textContent=`${mmss(t)} / ${mmss(T)} · משאירים את המסך דלוק`}});
@@ -1136,7 +1137,7 @@ async function doExport(){unlockAudio();
   let blob=r.blob,dur=T;
   if(blob.type.includes("mp4")&&blob.size<450*1048576)try{const m=await tidyMp4(blob,Uint8Array.from(atob(jpg.split(",")[1]),c=>c.charCodeAt(0)));if(m){blob=m.blob;dur=m.dur}}catch(e){console.error("tidyMp4",e)}
   const ext=blob.type.includes("mp4")?"mp4":"webm",d=new Date(),stamp=`${d.getDate()}-${d.getMonth()+1}`,qn=SCOPE==="all"?"":" שאלה "+(P.qs.findIndex(x=>x.id===SCOPE)+1);
-  last={blob,name:`${(P.title||"יש לי שאלה").replace(/[\\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()}${qn} ${stamp}.${ext}`,ext,dur,w:q.w,h:q.h,cover:jpg};
+  last={blob,name:`${(P.title||"יש לי שאלה").replace(/[\\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()}${qn}${q.tag||""} ${stamp}.${ext}`,ext,dur,w:q.w,h:q.h,cover:jpg};
   busy(false);openDone()}
 function openDone(){if(!last)return;const v=$("#doneVideo");if(v.src)URL.revokeObjectURL(v.src);v.poster=last.cover;v.src=URL.createObjectURL(last.blob);
   $("#doneInfo").textContent=[mmss(last.dur),"⁦"+last.w+"×"+last.h+"⁩",(last.blob.size/1048576).toFixed(1)+" MB",last.ext.toUpperCase()].join(" · ");
