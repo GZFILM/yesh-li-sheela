@@ -75,15 +75,17 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px 0}
 
 /* gate */
 .gate .hero{position:relative;padding:26px 0 10px;text-align:center}
-.art{position:relative;height:clamp(260px,40vw,380px);display:grid;place-items:center}
+.art{position:relative;height:clamp(310px,46vw,400px);display:grid;place-items:center}
 .big{position:relative;display:inline-flex;flex-direction:column;align-items:center;padding:.22em .55em .26em;background:var(--coral);color:#fff;border:5px solid var(--ink);border-radius:.42em;box-shadow:9px 9px 0 var(--ink);font-size:clamp(58px,11vw,124px);line-height:.95;letter-spacing:-.02em;transform:rotate(-2.5deg);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both .1s}
 .big::after{content:"";position:absolute;bottom:-.33em;right:18%;width:.5em;height:.4em;background:var(--coral);border:5px solid var(--ink);border-top:0;border-left:0;transform:skewX(-28deg);clip-path:polygon(0 0,100% 0,100% 100%)}
 .big span+span{font-size:1.18em}
-.bb{position:absolute;display:grid;place-items:center;width:var(--s);height:calc(var(--s)*.78);border:4px solid var(--ink);border-radius:30%;background:var(--c);box-shadow:4px 4px 0 var(--ink);font-weight:900;font-size:calc(var(--s)*.5);animation:pop .55s cubic-bezier(.3,1.6,.5,1) both var(--d),bob 3.6s ease-in-out infinite calc(var(--d) + .6s)}
-.b1{--s:78px;--c:var(--sun);--d:.35s;top:6%;right:8%;rotate:8deg}
-.b2{--s:62px;--c:var(--mint);--d:.5s;bottom:10%;right:15%;rotate:-10deg}
-.b3{--s:70px;--c:var(--pink);--d:.62s;top:10%;left:10%;rotate:-6deg}
-.b4{--s:56px;--c:var(--sky);--d:.75s;bottom:6%;left:17%;rotate:10deg;color:#fff}
+/* the yellow question mark that jumps out of the bubble corner, like the film opening */
+.bq{position:absolute;z-index:3;top:-.62em;left:-.38em;font-style:normal;font-size:1.3em;line-height:1;color:var(--sun);-webkit-text-stroke:.075em var(--ink);paint-order:stroke fill;rotate:-18deg;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both .8s}
+.bb{position:absolute;z-index:2;display:grid;place-items:center;width:var(--s);height:calc(var(--s)*.78);border:4px solid var(--ink);border-radius:30%;background:var(--c);box-shadow:4px 4px 0 var(--ink);font-weight:900;font-size:calc(var(--s)*.5);animation:pop .55s cubic-bezier(.3,1.6,.5,1) both var(--d),bob 3.6s ease-in-out infinite calc(var(--d) + .6s)}
+.b1{--s:78px;--c:var(--sun);--d:.35s;top:0;right:8%;rotate:8deg}
+.b2{--s:62px;--c:var(--mint);--d:.5s;bottom:0;right:15%;rotate:-10deg}
+.b3{--s:70px;--c:var(--pink);--d:.62s;top:2%;left:10%;rotate:-6deg}
+.b4{--s:56px;--c:var(--sky);--d:.75s;bottom:0;left:17%;rotate:10deg;color:#fff}
 .b5{--s:46px;--c:#fff;--d:.88s;top:44%;left:3%;rotate:14deg}
 @keyframes pop{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}
@@ -359,7 +361,7 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px 0}
 </style>
 </head>
 <body>
-<div id="splash"><div class="sb"><div class="big"><span>יש לי</span><span>שאלה</span></div><div class="gz">G.Z aLAB</div></div></div>
+<div id="splash"><div class="sb"><div class="big"><i class="bq">?</i><span>יש לי</span><span>שאלה!</span></div><div class="gz">G.Z aLAB</div></div></div>
 
 <header class="top">
   <button class="ib" id="menuBtn" aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -890,7 +892,7 @@ const Player={pool:[mkVid(),mkVid()],run:null,
 let view="home",GID=null;
 function setTop(html){$("#topRight").innerHTML=html||""}
 function go(fn){Player.stop();fn();scrollTo(0,0);rememberSpot()}
-function heroArt(){return`<div class="art" aria-hidden="true"><span class="bb b1">?</span><span class="bb b2">!</span><span class="bb b3">?</span><span class="bb b4">?</span><span class="bb b5">…</span><h1 class="big"><span>יש לי</span><span>שאלה</span></h1></div>`}
+function heroArt(){return`<div class="art" aria-hidden="true"><span class="bb b1">?</span><span class="bb b2">!</span><span class="bb b3">?</span><span class="bb b4">?</span><span class="bb b5">…</span><h1 class="big"><span>יש לי</span><span>שאלה!</span></h1></div>`}
 function projStats(p){const n=answers(p);const T=p.groups.reduce((a,g)=>a+p.qs.reduce((b,q)=>b+(g.clips[q.id]?clipLen(g.clips[q.id]):0),0),0);return`${p.groups.length} קבוצות · ${n} תשובות${n?` · ${mmss(T)} דק׳ של תשובות`:""}`}
 function renderHome(){view="home";P=null;GID=null;setTop("");const L=projList();
   $("#app").innerHTML=`<section class="gate"><div class="hero">${heroArt()}<p class="tag">מצלמים ראיונות של ילדים בסדנה, קבוצה אחרי קבוצה. האפליקציה עורכת לבד: כל התשובות לכל שאלה, אחת אחרי השנייה.</p></div>
