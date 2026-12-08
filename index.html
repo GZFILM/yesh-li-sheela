@@ -150,23 +150,25 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
 .layer .ltop .t{flex:1;min-width:0;font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lx{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
 
-/* camera */
-#cam{display:grid;grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto;background:#100e2b}
-.camq{margin:0 14px;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:20px;background:var(--c);color:var(--ink);border:3px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.35)}
-.camq .n{flex:none;font-weight:900;font-size:15px;padding:4px 10px;border-radius:99px;background:var(--ink);color:#fff;white-space:nowrap}
-.camq .q{flex:1;font-weight:900;font-size:clamp(22px,3.4vw,40px);line-height:1.15}
-.camq.mini .q{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* camera: the film is sideways (16:9). Sideways, the buttons go to the side and the picture gets all the height. */
+#cam{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;background:#100e2b}
+.camq{margin:0 12px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:var(--c);color:var(--ink);border:3px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.35);min-width:0}
+.camq .n{flex:none;font-weight:900;font-size:14px;padding:4px 10px;border-radius:99px;background:var(--ink);color:#fff;white-space:nowrap}
+.camq .q{flex:1;min-width:0;font-weight:900;font-size:clamp(20px,3.2vw,38px);line-height:1.15}
+.camq.mini .q{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .camq .hide{flex:none;font-size:13px;font-weight:800;padding:6px 10px;border-radius:10px;background:rgba(29,26,77,.15)}
-.cstage{position:relative;min-height:0;display:grid;place-items:center;padding:10px 14px}
-.cbox{position:relative;width:100%;height:100%;max-width:calc((100dvh - 260px)*16/9);aspect-ratio:16/9;max-height:100%;background:#000;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.15)}
+.cstage{position:relative;min-height:0;display:flex;padding:8px 12px}
+.cbox{position:relative;flex:1;min-width:0;min-height:0;background:#000;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.15)}
 .cbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .cbox video.mirror{transform:scaleX(-1)}
-.recb{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:99px;background:rgba(0,0,0,.55);font-weight:800;font-size:18px;direction:ltr}
+.recb{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:99px;background:rgba(0,0,0,.55);font-weight:800;font-size:18px;direction:ltr;z-index:2}
 .recb i{width:12px;height:12px;border-radius:50%;background:#888}
 .recb.on i{background:var(--rec);animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
 .camerr{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;font-size:18px;background:#000}
-.camhas{position:absolute;bottom:12px;right:12px;left:12px;text-align:center;padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.6);font-size:14px}
+.camhas{position:absolute;bottom:10px;right:10px;left:10px;text-align:center;padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.6);font-size:14px;z-index:2}
+.rotw{position:absolute;top:10px;right:10px;left:120px;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:var(--sun);color:var(--ink);font-weight:800;font-size:16px;border:3px solid var(--ink)}
+.rotw b{font-size:24px;line-height:1}
 .mic{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.12);font-size:14px;font-weight:700;max-width:46%}
 .mic span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mic.warn{background:rgba(255,91,58,.85)}
@@ -181,21 +183,38 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
 .cside{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;min-width:84px;color:#ddd}
 .cside .ib{background:rgba(255,255,255,.12);border:0;box-shadow:none}
 .cside .ib svg{stroke:#fff}
-.cdots{display:flex;gap:6px;justify-content:center;padding:0 14px 6px}
+.cdots{display:flex;gap:6px;justify-content:center;padding:0 12px 6px;flex-wrap:wrap}
 .cdots button{width:34px;height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.35);font-weight:900;font-size:14px;color:#fff}
 .cdots button.on{background:var(--c);color:var(--ink);border-color:var(--c)}
 .cdots button.cur{outline:3px solid #fff;outline-offset:2px}
 .creview{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:6px 14px calc(var(--sb) + 14px)}
 .creview .btn{min-width:150px}
-.cfin{position:absolute;inset:0;display:grid;place-items:center;background:rgba(16,14,43,.92);text-align:center;padding:20px}
-.cfin h2{font-size:clamp(30px,5vw,48px);margin-bottom:8px}
-@media (orientation:landscape) and (min-width:700px){
-  #cam{grid-template-columns:1fr 150px;grid-template-rows:auto auto 1fr auto}
-  #cam .ltop,#cam .camq,#cam .cdots{grid-column:1 / span 2}
-  #cam .cstage{grid-column:1;grid-row:3 / span 2}
-  #cam .camctl,#cam .creview{grid-column:2;grid-row:3 / span 2;flex-direction:column;padding:10px 10px calc(var(--sb) + 10px) 0}
-  #cam .creview .btn{min-width:0;width:100%;font-size:15px;padding:8px}
-  .cbox{max-width:calc((100dvh - 230px)*16/9)}
+.cfin{position:absolute;inset:0;display:grid;place-items:center;background:rgba(16,14,43,.92);text-align:center;padding:20px;z-index:4;overflow:auto}
+.cfin h2{font-size:clamp(26px,5vw,48px);margin-bottom:8px}
+@media (orientation:landscape){
+  #cam{grid-template-columns:minmax(0,1fr) 132px;grid-template-rows:auto auto minmax(0,1fr) auto}
+  #cam .ltop{grid-column:1 / span 2;grid-row:1}
+  #cam .camq{grid-column:1;grid-row:2}
+  #cam .cstage{grid-column:1;grid-row:3}
+  #cam .cdots{grid-column:1;grid-row:4}
+  #cam .camctl,#cam .creview{grid-column:2;grid-row:2 / span 3;flex-direction:column;flex-wrap:nowrap;gap:16px;padding:8px 12px calc(var(--sb) + 10px) 0}
+  #cam .creview .btn{min-width:0;width:100%;font-size:15px;padding:8px 6px;min-height:58px}
+}
+@media (orientation:landscape) and (max-height:560px){
+  #cam .ltop{padding:calc(var(--st) + 4px) 10px 4px}
+  #cam .lx{width:38px;height:38px;font-size:18px}
+  #cam .camq{padding:5px 10px;border-width:2px;border-radius:12px;box-shadow:none}
+  #cam .camq .q{font-size:18px}
+  #cam .cstage{padding:6px 8px}
+  #cam .cdots{padding-bottom:4px}
+  #cam .cdots button{width:28px;height:28px;font-size:12px}
+  #cam .camctl{gap:8px}
+  #cam .shutter{width:68px;height:68px;border-width:4px}
+  #cam .shutter i{width:50px;height:50px}
+  #cam .cside{min-width:0;font-size:11px}
+  #cam .cside .ib{width:38px;height:38px}
+  #cam .creview{gap:8px}
+  #cam .creview .btn{min-height:44px;font-size:13px}
 }
 
 /* trim */
@@ -330,6 +349,7 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
   <div class="cstage"><div class="cbox" id="cbox">
     <video id="camVideo" playsinline muted autoplay></video>
     <div class="recb" id="recB"><i></i><span id="recT">0:00</span></div>
+    <div class="rotw" id="rotW" hidden><b>↻</b><span>מסובבים לרוחב. הסרט לרוחב.</span></div>
     <div class="camhas" id="camHas" hidden>כבר יש תשובה לשאלה הזו. צילום חדש יחליף אותה.</div>
     <div class="camerr" id="camErr" hidden></div>
     <div class="cfin" id="camFin" hidden></div>
@@ -751,7 +771,7 @@ function renderGroup(gid){const g=P.groups.find(x=>x.id===gid);if(!g)return rend
   <div class="bhead"><div class="t"><span class="eyebrow">קבוצה</span><h1>${esc(g.name)}</h1><p class="muted" style="margin:2px 0 0">${esc(joinNames(g.kids))||"בלי שמות"}</p></div>
   <button class="btn rec" data-act="shoot" data-g="${g.id}" data-q="${miss<0?0:miss}">● ${miss<0?"צילום מחדש":miss===0?"מתחילים לצלם":"ממשיכים מ-שאלה "+(miss+1)}</button></div>
   <div class="alist">${P.qs.map((q,i)=>{const c=g.clips[q.id];return`<div class="arow"><div class="athumb" style="--c:${qcol(i)}">${c&&c.thumb?`<img src="${c.thumb}" alt="">`:i+1}${c?`<span class="du">${mmss(clipLen(c))}</span>`:""}</div>
-    <div class="atext"><b>${esc(q.text)}</b><small>${c?`תשובה של ${mmss(clipLen(c))}${(c.in>.05||c.out<c.dur-.05)?` · נחתכה מ-${mmss(c.dur)}`:" · עוד לא נחתכה"}`:"עוד לא צולמה"}</small></div>
+    <div class="atext"><b>${esc(q.text)}</b><small>${c?`${c.h>c.w?"<b style='color:#c4271b;display:inline'>צולם לאורך</b> · ":""}תשובה של ${mmss(clipLen(c))}${(c.in>.05||c.out<c.dur-.05)?` · נחתכה מ-${mmss(c.dur)}`:" · עוד לא נחתכה"}`:"עוד לא צולמה"}</small></div>
     <div class="aact">${c?`<button class="btn sm sun" data-act="trim" data-g="${g.id}" data-q="${q.id}">✂ חיתוך</button><button class="btn sm" data-act="shoot" data-g="${g.id}" data-q="${i}">● שוב</button><button class="btn sm" data-act="import" data-g="${g.id}" data-q="${q.id}">מהגלריה</button>`
       :`<button class="btn sm rec" data-act="shoot" data-g="${g.id}" data-q="${i}">● צילום</button><button class="btn sm" data-act="import" data-g="${g.id}" data-q="${q.id}">מהגלריה</button>`}</div></div>`}).join("")}</div>
   <p style="margin-top:26px"><button class="link danger" data-act="gdel" data-g="${g.id}">מחיקת הקבוצה</button></p>`}
@@ -784,7 +804,7 @@ const Cam={g:null,qi:0,stream:null,rec:null,take:null,facing:"environment",an:nu
     $("#camQn").textContent=`שאלה ${this.qi+1} מתוך ${P.qs.length}`;$("#camQ").style.setProperty("--c",qcol(this.qi));$("#camQtext").textContent=q.text;
     $("#camDots").innerHTML=P.qs.map((x,i)=>`<button data-cq="${i}" class="${i===this.qi?"cur":""} ${g.clips[x.id]?"on":""}" style="--c:${qcol(i)}" aria-label="שאלה ${i+1}">${i+1}</button>`).join("");
     $("#camHas").hidden=!g.clips[q.id]||!!this.rec},
-  mode(m){$("#camCtl").hidden=m!=="shoot";$("#camRev").hidden=m!=="review";$("#camDots").style.visibility=m==="shoot"?"visible":"hidden"},
+  mode(m){setTimeout(()=>this.rot(),0);$("#camCtl").hidden=m!=="shoot";$("#camRev").hidden=m!=="review";$("#camDots").style.visibility=m==="shoot"?"visible":"hidden"},
   async start(){this.stopStream();const v=$("#camVideo");v.classList.toggle("mirror",this.facing==="user");$("#camErr").hidden=true;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return this.fail("הדפדפן לא מאפשר גישה למצלמה. אפשר להביא סרטון מהגלריה.");
     const vc={facingMode:{ideal:this.facing},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
@@ -801,6 +821,7 @@ const Cam={g:null,qi:0,stream:null,rec:null,take:null,facing:"environment",an:nu
       const bar=$("#camMeter");let pk=0;const tick=()=>{if(!this.an)return;an.getFloatTimeDomainData(this.an.d);let m=0;for(const x of this.an.d)m=Math.max(m,Math.abs(x));pk=Math.max(m,pk*.9);
         const db=20*Math.log10(pk+1e-6),w=clamp((db+50)/50,0,1);bar.style.width=(w*100)+"%";bar.className=pk>.95?"clip":pk>.5?"hot":"";this.mraf=requestAnimationFrame(tick)};tick()}catch(e){}},
   fail(m){const e=$("#camErr");e.hidden=false;e.textContent=m},
+  rot(){const w=$("#rotW");if(!w)return;w.hidden=!(coarse()&&innerHeight>innerWidth&&!$("#cam").hidden&&!this.take)},
   stopStream(){cancelAnimationFrame(this.mraf);if(this.an){try{this.an.src.disconnect()}catch(e){}this.an=null}if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null}},
   close(){if(this.rec){toast("עוצרים קודם את הצילום.");return}this.stopStream();const v=$("#camVideo");v.srcObject=null;this.clearReview();$("#cam").hidden=true;document.body.classList.remove("noscroll");wakeOff();
     if(P){if(view==="group"&&GID)renderGroup(GID);else renderBoard()}},
@@ -835,6 +856,7 @@ const Cam={g:null,qi:0,stream:null,rec:null,take:null,facing:"environment",an:nu
   redo(){this.clearReview();this.take=null;this.mode("shoot");this.fill();if(!this.stream)this.start()}
 };
 $("#shutter").onclick=()=>Cam.record();
+addEventListener("resize",()=>Cam.rot());addEventListener("orientationchange",()=>setTimeout(()=>Cam.rot(),300));
 $("#camClose").onclick=()=>Cam.close();
 $("#camKeep").onclick=()=>Cam.keep(false);
 $("#camTrim").onclick=()=>Cam.keep(true);
