@@ -289,13 +289,29 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
 .sw.on{background:var(--mint)}
 .sw.on::after{right:25px}
 .ppanel .fl input{font-size:16px;padding:9px 12px}
+.mus .mrow{display:flex;gap:8px;align-items:center}
+.msel,.mq select{flex:1;min-width:0;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:inherit;font-weight:700;color:var(--ink)}
+.mlib{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:14px}
+.mvol{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-weight:700}
+.mvol input{flex:1;accent-color:var(--coral)}
+.mvol b{width:34px;text-align:center}
+.mq{display:flex;align-items:center;gap:8px;margin-top:8px}
+.mq i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:900;background:var(--c);border:2px solid var(--ink)}
 .ppanel .exp{position:sticky;bottom:0;margin-top:16px}
 @media (max-width:860px){.pwrap{grid-template-columns:1fr;overflow-y:auto}.ppanel{border-right:0;border-top:3px solid var(--ink);overflow:visible}.pcv{max-height:50dvh}}
 
 /* done, busy, sheet, toast, drawer */
 #done,#busy{background:rgba(16,14,43,.94);align-items:center;justify-content:center;padding:20px;z-index:60}
-.dbox{width:min(760px,100%);background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 #000;padding:18px;max-height:100%;overflow:auto}
-.dbox video{width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;border:3px solid var(--ink)}
+.dbox{width:min(760px,100%);background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 #000;padding:18px;max-height:calc(100dvh - 40px);overflow:auto}
+.dbox video{display:block;width:100%;max-height:calc(100dvh - 300px);min-height:140px;object-fit:contain;background:#000;border-radius:14px;border:3px solid var(--ink)}
+@media (orientation:landscape) and (max-height:560px){
+  #done{padding:10px}
+  .dbox{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:14px;align-content:start;padding:12px;max-height:calc(100dvh - 20px)}
+  .dbox video{grid-column:1;grid-row:1 / span 5;max-height:calc(100dvh - 50px);min-height:0}
+  .dbox>*:not(video){grid-column:2}
+  .dbox h2{font-size:21px!important}
+  .dbtns{flex-direction:column;gap:8px}
+}
 .dbtns{display:flex;gap:12px;margin-top:12px}
 .dbtns .btn{flex:1}
 .bbox{width:min(520px,100%);text-align:center;color:#fff}
@@ -464,7 +480,7 @@ let saveT=0;
 function saveAll(){if(P)P.at=Date.now();try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){toast("אין מקום לשמור במכשיר.")}}
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveAll,350)}
 function newProj(){return{pid:uid(),at:Date.now(),made:Date.now(),title:"יש לי שאלה",sub:"",endLine:"תודה לכל מי ששאל וענה!",credit:"סדנת קולנוע עם גל זיו",
-  qs:DEF_Q.map(t=>({id:uid(),text:t})),groups:[],order:{},omode:"filmed",names:"kids",sfx:true,q:"sd"}}
+  qs:DEF_Q.map(t=>({id:uid(),text:t})),groups:[],order:{},omode:"filmed",names:"kids",sfx:true,q:"sd",music:{src:"sneak",vol:70,duck:"bed",perQ:false,q:{}}}}
 const projList=()=>Object.values(PR).sort((a,b)=>b.at-a.at);
 const answers=p=>p.groups.reduce((a,g)=>a+p.qs.filter(q=>g.clips[q.id]).length,0);
 const clipLen=c=>Math.max(.5,(c.out??c.dur)-(c.in||0));
@@ -644,8 +660,12 @@ function drawEnd(ctx,W,H,t,d){const u=H/720,R=rnd(99);
   if(k>0){ctx.save();ctx.translate(W/2,H*.27);ctx.rotate(-.04);ctx.scale(k,k);ctx.font=`900 ${150*u}px ${FF}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction="rtl";
     ctx.lineWidth=12*u;ctx.lineJoin="round";ctx.strokeStyle="#000";ctx.strokeText("תודה!",8*u,8*u);ctx.fillStyle=C.sun;ctx.fillText("תודה!",0,0);ctx.restore()}
   if(P.endLine){const a=ease((t-.7)/.6),f=fitText(ctx,P.endLine,W*.8,2,46*u,26*u,700);f.lines.forEach((l,i)=>txt(ctx,l,W/2,H*.45+i*f.s*1.2+(1-a)*16*u,f.s,700,"#fff","center",a))}
-  const names=allNames();if(names.length){const a=ease((t-1.2)/.8);const f=fitText(ctx,names.join("  ·  "),W*.84,4,34*u,18*u,500);
-    f.lines.forEach((l,i)=>txt(ctx,l,W/2,H*.6+i*f.s*1.45,f.s,500,"rgba(255,243,221,.88)","center",a*ease((t-1.2-i*.15)/.6)))}
+  const names=allNames();if(names.length){const a=ease((t-1.2)/.8),top=H*.55,bot=H*.83,str=names.join("  ·  ");let s=34*u,lines;
+    for(;s>=13*u;s-=u){ctx.font=`500 ${s}px ${FF}`;lines=wrap(ctx,str,W*.84);if(lines.length*s*1.45<=bot-top)break}
+    s=Math.max(s,13*u);ctx.font=`500 ${s}px ${FF}`;lines=wrap(ctx,str,W*.84);const lh=s*1.45,hh=lines.length*lh,over=Math.max(0,hh-(bot-top));
+    const y0=top+lh/2+(over?-over*Math.min(1,Math.max(0,(t-1.6)/(d-2.6))):((bot-top)-hh)/2);
+    ctx.save();ctx.beginPath();ctx.rect(0,top-4*u,W,bot-top+8*u);ctx.clip();
+    lines.forEach((l,i)=>txt(ctx,l,W/2,y0+i*lh,s,500,"rgba(255,243,221,.88)","center",a*ease((t-1.2-Math.min(i,6)*.15)/.6)));ctx.restore()}
   if(P.credit){const a=ease((t-1.7)/.6);txt(ctx,P.credit,W/2,H*.9,30*u,700,C.sun,"center",a)}
   ctx.save();ctx.globalAlpha=.5*ease((t-2)/.6);ctx.font=`800 ${17*u}px ${FF}`;ctx.fillStyle="#fff";ctx.textAlign="left";ctx.textBaseline="middle";ctx.direction="ltr";ctx.fillText("G.Z aLAB",26*u,H-26*u);ctx.restore()}
 
@@ -686,6 +706,92 @@ async function decodeClip(c){const b=await getClip(c.id);if(!b)return null;try{c
     const d=buf.getChannelData(0),sr=buf.sampleRate,a=Math.floor((c.in||0)*sr),e=Math.min(d.length,Math.floor((c.out??buf.duration)*sr));let sum=0,n=0;for(let i=a;i<e;i+=8){sum+=d[i]*d[i];n++}
     const rms=n?Math.sqrt(sum/n):0;buf._gain=rms>1e-4?clamp(.075/rms,.6,5):1;return buf}catch(e){console.warn("decode",e);return null}}
 
+
+/* ============ MUSIC ============
+   A music bed under the whole film. Built-in tracks are made here, note by note (no recordings, no rights);
+   or a track from the device. It plays at full level on the cards and drops low under every answer, so the kids are heard. */
+const MUSIC_STYLES={
+  sneak:{name:"התגנבות",sub:"פיציקטו על קצות האצבעות",bpm:112},
+  bounce:{name:"קופצני",sub:"טובה ובס, קומי ושמח",bpm:126}};
+const DUCKS={low:{n:"כמעט לא שומעים",v:.1},bed:{n:"שטיח",v:.22},more:{n:"מורגש",v:.35}};
+const MUSK="ylsh.music";
+function musLib(){try{return JSON.parse(localStorage.getItem(MUSK)||"[]")}catch(e){return[]}}
+function musLibSave(l){try{localStorage.setItem(MUSK,JSON.stringify(l))}catch(e){}}
+function musOf(p){const m=p.music||{};return{src:m.src??"sneak",vol:m.vol??70,duck:m.duck||"bed",perQ:!!m.perQ,q:m.q||{}}}
+/* which track plays in each part of the film: [{src,t0,t1}], neighbours with the same track joined (the music runs on, no restart) */
+function musPlan(p,S){const m=musOf(p),out=[];if(!S.length)return out;const srcAt=s=>{if(!m.perQ||s.qi==null)return m.src;const v=m.q[s.q.id];return v==null||v==="same"?m.src:v};
+  for(const s of S){const src=srcAt(s),l=out[out.length-1];if(l&&l.src===src)l.t1=s.t0+s.d;else out.push({src,t0:s.t0,t1:s.t0+s.d})}
+  return out.filter(x=>x.src&&x.src!=="none")}
+/* --- instruments (into any audio context, offline too) --- */
+function nEnv(g,t,a,lvl,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(lvl,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function iPizz(ac,o,m,t,lvl,pan){const f=NOTE(m),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=Math.min(5200,f*7);lp.Q.value=.7;
+  [[1,"triangle",1],[2,"sine",.45],[3,"sine",.18]].forEach(([h,ty,a])=>{const x=ac.createOscillator();x.type=ty;x.frequency.value=f*h*(h>1?1.003:1);const xg=ac.createGain();xg.gain.value=a;x.connect(xg);xg.connect(lp);x.start(t);x.stop(t+.6)});
+  nEnv(g,t,.004,lvl,.32);lp.connect(g);if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(o)}else g.connect(o)}
+function iBassoon(ac,o,m,t,len,lvl){const f=NOTE(m),x=ac.createOscillator(),y=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
+  x.type="sawtooth";y.type="square";x.frequency.value=f;y.frequency.value=f*1.004;lp.type="lowpass";lp.frequency.value=Math.min(1400,f*5);lp.Q.value=2.2;
+  const yg=ac.createGain();yg.gain.value=.35;x.connect(lp);y.connect(yg);yg.connect(lp);lp.connect(g);g.connect(o);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(lvl,t+.02);g.gain.setValueAtTime(lvl,t+len*.55);g.gain.exponentialRampToValueAtTime(.0001,t+len);x.start(t);y.start(t);x.stop(t+len+.05);y.stop(t+len+.05)}
+function iClar(ac,o,m,t,len,lvl,pan){const f=NOTE(m),x=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain(),v=ac.createOscillator(),vg=ac.createGain();
+  x.type="square";x.frequency.value=f;v.frequency.value=5.2;vg.gain.value=f*.006;v.connect(vg);vg.connect(x.frequency);lp.type="lowpass";lp.frequency.value=Math.min(3200,f*4);lp.Q.value=1;
+  x.connect(lp);lp.connect(g);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(lvl,t+.03);g.gain.setValueAtTime(lvl*.85,t+len*.6);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(o)}else g.connect(o);x.start(t);v.start(t);x.stop(t+len+.05);v.stop(t+len+.05)}
+function iTuba(ac,o,m,t,len,lvl){const f=NOTE(m),x=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();x.type="sawtooth";x.frequency.setValueAtTime(f*.97,t);x.frequency.exponentialRampToValueAtTime(f,t+.04);
+  lp.type="lowpass";lp.frequency.value=f*3.2;lp.Q.value=1.5;x.connect(lp);lp.connect(g);g.connect(o);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(lvl,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+len);x.start(t);x.stop(t+len+.05)}
+function iNoise(ac){if(!ac._nz){const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);let s=7;for(let i=0;i<d.length;i++){s=(s*16807)%2147483647;d[i]=s/1073741823.5-1}ac._nz=b}return ac._nz}
+function iHit(ac,o,t,type,f,q,dec,lvl,pan){const s=ac.createBufferSource();s.buffer=iNoise(ac);const bp=ac.createBiquadFilter();bp.type=type;bp.frequency.value=f;bp.Q.value=q;const g=ac.createGain();nEnv(g,t,.002,lvl,dec);
+  s.connect(bp);bp.connect(g);if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(o)}else g.connect(o);s.start(t,Math.random()*.5);s.stop(t+dec+.05)}
+function iBlock(ac,o,t,f,lvl,pan){const x=ac.createOscillator(),g=ac.createGain();x.type="sine";x.frequency.setValueAtTime(f*1.6,t);x.frequency.exponentialRampToValueAtTime(f,t+.012);nEnv(g,t,.001,lvl,.07);
+  if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(o)}else g.connect(o);x.connect(g);x.start(t);x.stop(t+.12)}
+/* --- the two built-in tracks: 16 bars, the second 8 a variation of the first --- */
+const _=null;
+function songSneak(ac,o,b){const e=b/2,bar=b*4;   /* D minor, tiptoe */
+  const mel=[[62,_,65,_,69,_,68,_],[67,_,66,_,65,_,_,_],[62,_,65,_,69,_,70,_],[69,_,68,_,67,_,_,_],[74,_,72,_,70,_,69,_],[67,_,69,_,65,_,_,_],[64,_,65,_,67,_,68,_],[69,_,_,_,_,_,57,_]];
+  const bass=[[38,45,38,45],[38,45,38,44],[38,45,38,45],[38,45,40,44],[43,50,43,50],[38,45,38,45],[40,47,40,44],[45,40,45,37]];
+  for(let r=0;r<2;r++)for(let k=0;k<8;k++){const t0=(r*8+k)*bar;
+    bass[k].forEach((m,i)=>iBassoon(ac,o,m,t0+i*b,b*.42,.13));
+    mel[k].forEach((m,i)=>{if(m==null)return;const t=t0+i*e;iPizz(ac,o,m,t,.2,-.25);if(r===1){iClar(ac,o,m+12,t,e*.7,.045,.3)}});
+    for(let i=0;i<8;i++){const t=t0+i*e;if(i%2)iHit(ac,o,t,"highpass",7000,.7,.035,.03,.4);}
+    [1,3].forEach(i=>iBlock(ac,o,t0+i*b,820,.07,-.35));
+    if(r===1)[0,2].forEach(i=>iHit(ac,o,t0+i*b,"bandpass",2400,.8,.12,.035,.15));
+    if(k===7)[0,1,2].forEach(i=>iPizz(ac,o,81+i,t0+5*e+i*e/3,.06,.5))}}
+function songBounce(ac,o,b){const e=b/2,bar=b*4;   /* F major, oom-pah */
+  const mel=[[72,_,69,_,65,_,69,_],[72,_,74,72,70,_,69,_],[67,_,70,_,74,_,72,_],[70,69,67,_,65,_,_,_],[69,_,72,_,77,_,76,_],[74,_,72,_,70,_,69,_],[67,_,69,_,70,_,72,_],[65,_,_,_,72,_,60,_]];
+  const ch=[[41,[65,69,72]],[41,[65,69,72]],[36,[64,67,70]],[41,[65,69,72]],[41,[65,69,72]],[46,[65,70,74]],[36,[64,67,70]],[41,[65,69,72]]];
+  for(let r=0;r<2;r++)for(let k=0;k<8;k++){const t0=(r*8+k)*bar,[root,tri]=ch[k];
+    iTuba(ac,o,root,t0,b*.5,.2);iTuba(ac,o,root+7,t0+2*b,b*.5,.17);
+    [1,3].forEach(i=>tri.forEach((m,j)=>iPizz(ac,o,m-12,t0+i*b+j*.006,.075,j-1)));
+    mel[k].forEach((m,i)=>{if(m==null)return;const t=t0+i*e;iClar(ac,o,m,t,e*.8,.07,.2);if(r===1)iPizz(ac,o,m+12,t,.07,-.4)});
+    for(let i=0;i<4;i++)iHit(ac,o,t0+i*b+e,"highpass",8000,.7,.04,.03,.3);
+    [1,3].forEach(i=>iHit(ac,o,t0+i*b,"bandpass",1800,1,.1,.05,-.1));
+    if(k===7){iBlock(ac,o,t0+3*b,600,.1);iBlock(ac,o,t0+3*b+e,900,.1)}}}
+/* render a built-in track once, with its tail folded back to the start so it loops without a seam */
+const MUSBUF={};
+async function builtIn(style,sr){const key=style+sr;if(MUSBUF[key])return MUSBUF[key];
+  const b=60/MUSIC_STYLES[style].bpm,len=16*4*b,tail=2,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const oc=new OC(2,Math.ceil((len+tail)*sr),sr),bus=oc.createGain();bus.gain.value=1;const lim=limiter(oc);bus.connect(lim);lim.connect(oc.destination);
+  (style==="bounce"?songBounce:songSneak)(oc,bus,b);
+  const full=await new Promise((res,rej)=>{oc.oncomplete=e=>res(e.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(res,rej)});
+  const n=Math.round(len*sr),out=audioCtx().createBuffer(2,n,sr);
+  for(let c=0;c<2;c++){const s=full.getChannelData(c),d=out.getChannelData(c);d.set(s.subarray(0,n));for(let i=n;i<s.length&&i-n<n;i++)d[i-n]+=s[i]}
+  let pk=0;for(let c=0;c<2;c++){const d=out.getChannelData(c);for(let i=0;i<d.length;i+=4)pk=Math.max(pk,Math.abs(d[i]))}out._gain=pk>0?.5/pk:1;
+  return MUSBUF[key]=out}
+async function fileMusic(id){const key="f"+id;if(MUSBUF[key])return MUSBUF[key];const blob=await getClip("mus_"+id);if(!blob)return null;
+  const ab=await blob.arrayBuffer();const buf=await new Promise((res,rej)=>{const p=audioCtx().decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)});
+  let sum=0,n=0;const d=buf.getChannelData(0);for(let i=0;i<d.length;i+=16){sum+=d[i]*d[i];n++}const rms=n?Math.sqrt(sum/n):0;buf._gain=rms>1e-4?clamp(.12/rms,.2,3):1;
+  return MUSBUF[key]=buf}
+async function musBuf(src){try{if(MUSIC_STYLES[src])return await builtIn(src,audioCtx().sampleRate);if(String(src).startsWith("f:"))return await fileMusic(src.slice(2))}catch(e){console.warn("music",e)}return null}
+/* schedule the music of the film on the clock: T0 = clock time of film time 0 */
+async function musLoad(p,S){const plan=musPlan(p,S);if(plan.some(x=>MUSIC_STYLES[x.src]&&!MUSBUF[x.src+audioCtx().sampleRate]))toast("מכין את המוזיקה, כמה שניות…",4000);for(const x of plan)x.buf=await musBuf(x.src);return plan.filter(x=>x.buf)}
+function musSchedule(ac,out,p,S,plan,T0,from,live){const m=musOf(p),vol=(m.vol/100)*1.3,duck=(DUCKS[m.duck]||DUCKS.bed).v,T=totalOf(S),now=ac.currentTime;
+  for(const x of plan){if(x.t1<=from)continue;const a=Math.max(x.t0,from),st=Math.max(now+.02,T0+a),src=ac.createBufferSource(),g=ac.createGain(),lv=x.buf._gain||1;
+    src.buffer=x.buf;src.loop=true;const off=(a-x.t0)%x.buf.duration;
+    /* level: full on the cards, low under the answers; quick dip just before a kid speaks, back up as the card opens */
+    g.gain.setValueAtTime(0,st);let last=0;const set=(t,v,r)=>{const at=T0+t;if(at<=st){last=v;return}g.gain.setTargetAtTime(v,at,r)};
+    const lvl0=(()=>{const s=S[segAt(S,a)];return s&&s.k==="a"?duck:1})();g.gain.linearRampToValueAtTime(vol*lv*lvl0,st+.35);
+    for(const s of S){if(s.t0+s.d<=a||s.t0>=x.t1)continue;if(s.k==="a")set(s.t0-.25,vol*lv*duck,.12);else set(s.t0+.05,vol*lv,.18)}
+    const e1=x.t1>=T-.01?T:x.t1;if(e1>=T-.01){g.gain.setTargetAtTime(0,T0+T-2.2,.6)}else{g.gain.setTargetAtTime(0,T0+e1-.25,.08)}
+    src.connect(g);g.connect(out);try{src.start(st,off);src.stop(T0+e1+.3)}catch(e){}live.push(src)}}
+
 /* ============ PLAYER ============
    Two video players take turns: one plays the answer on screen while the next one is already waiting at its in-point. */
 /* the picture runs this much ahead of its sound: what is drawn is a frame behind currentTime (measured in Chrome; check on iPad) */
@@ -701,7 +807,8 @@ const Player={pool:[mkVid(),mkVid()],run:null,
     const ac=audioCtx();try{await ac.resume()}catch(e){}
     const W=cv.width,H=cv.height,ctx=cv.getContext("2d");
     const master=ac.createGain();master.gain.value=1;const lim=limiter(ac);lim.connect(master);master.connect(ac.destination);
-    const vbus=voiceComp(ac);vbus.connect(lim);const fx=ac.createGain();fx.gain.value=.8;fx.connect(lim);
+    const vbus=voiceComp(ac);vbus.connect(lim);const fx=ac.createGain();fx.gain.value=.8;fx.connect(lim);const mbus=ac.createGain();mbus.gain.value=1;mbus.connect(lim);
+    const mplan=await musLoad(P,S);
     let rec=null,chunks=[],mime="";
     const elOf=s=>s.el;
     const prep=s=>{if(!s||s.k!=="a")return;if(!s.ready)s.ready=this.load(s.el,s.c,s.c.in+Math.max(0,from-s.t0)+AV_LEAD)};
@@ -721,6 +828,7 @@ const Player={pool:[mkVid(),mkVid()],run:null,
     T0=ac.currentTime+.35-from;
     if(P.sfx)for(const s of S){if(s.t0<from-.05)continue;if(SND[s.k])try{SND[s.k](ac,fx,T0+s.t0)}catch(e){}}
     for(const s of A)if(s.buf)sched(s);
+    musSchedule(ac,mbus,P,S,mplan,T0,from,live);
     if(rec)rec.start(1000);
     let cur=-1,id=0;
     return new Promise(res=>{
@@ -934,6 +1042,28 @@ function closePlay(){Player.stop();$("#play").hidden=true;document.body.classLis
 $("#playClose").onclick=closePlay;
 async function still(){await fontsReady;const cv=$("#pcv"),S=buildSegs(P,SCOPE),T=totalOf(S);const s=S[0];drawFrame(cv.getContext("2d"),cv.width,cv.height,S,s&&s.k==="open"?2.2:2.4,()=>null);
   $("#pTime").textContent="0:00 / "+mmss(T);$("#pBar").style.width="0"}
+function musPanel(){const m=musOf(P),lib=musLib(),opt=(v,cur)=>[["none","בלי מוזיקה"],...Object.entries(MUSIC_STYLES).map(([k,x])=>[k,x.name]),...lib.map(x=>["f:"+x.id,"🎵 "+x.name])].map(([k,n])=>`<option value="${esc(k)}" ${cur===k?"selected":""}>${esc(n)}</option>`).join("");
+  return `<div class="mus">
+    <div class="mrow"><select class="msel" data-mus="src">${opt("src",m.src)}</select><button class="btn sm" data-act="mtest">${MUSTEST?"❚❚":"▶"} שמיעה</button></div>
+    <button class="btn sm wide" data-act="madd" style="margin-top:8px">＋ מוזיקה מהמכשיר</button>
+    ${lib.length?`<div class="mlib">${lib.map(x=>`<span>🎵 ${esc(x.name)} <button class="link" data-act="mdel" data-id="${x.id}">מחיקה</button></span>`).join("")}</div>`:""}
+    <label class="mvol"><span>עוצמת המוזיקה</span><input type="range" min="0" max="100" step="5" value="${m.vol}" data-mus="vol"><b id="mvolN">${m.vol}</b></label>
+    <div class="tg" style="padding-bottom:4px"><span>מתחת לתשובות</span></div>
+    <div class="seg">${Object.entries(DUCKS).map(([k,x])=>`<button data-duck="${k}" class="${m.duck===k?"on":""}">${x.n}</button>`).join("")}</div>
+    <p class="small muted" style="margin:6px 0 4px">בכרטיסים המוזיקה מלאה. כשילד מדבר היא יורדת, כדי שישמעו כל מילה.</p>
+    <div class="tg"><span>מוזיקה אחרת לכל שאלה</span><button class="sw ${m.perQ?"on":""}" data-act="mperq" aria-label="מוזיקה לכל שאלה"></button></div>
+    ${m.perQ?P.qs.map((q,i)=>`<label class="mq" style="--c:${qcol(i)}"><i>${i+1}</i><select data-musq="${q.id}"><option value="same">כמו בכל הסרט</option>${opt("q",m.q[q.id]||"same")}</select></label>`).join(""):""}
+  </div>`}
+let MUSTEST=null;
+function musTestStop(){if(MUSTEST){try{MUSTEST.stop()}catch(e){}MUSTEST=null}}
+async function musTest(){if(MUSTEST){musTestStop();renderPanel();return}const m=musOf(P);if(m.src==="none"){toast("בוחרים מוזיקה קודם");return}
+  unlockAudio();Player.stop();const buf=await musBuf(m.src);if(!buf){toast("המוזיקה לא נפתחה");return}const ac=audioCtx(),s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.loop=true;
+  g.gain.value=(m.vol/100)*1.3*(buf._gain||1);s.connect(g);g.connect(ac.destination);s.start();MUSTEST=s;setTimeout(()=>{if(MUSTEST===s){musTestStop();renderPanel()}},20000);renderPanel()}
+function musPick(){const inp=document.createElement("input");inp.type="file";inp.accept="audio/*,.mp3,.m4a,.aac,.wav";inp.onchange=async()=>{const fl=inp.files&&inp.files[0];if(!fl)return;
+  if(fl.size>60*1048576){toast("הקובץ גדול מדי (עד 60MB)");return}busy(true,{eyebrow:"מוזיקה",title:"פותח את השיר",note:fl.name});
+  try{const id=uid();const ok=await putClip("mus_"+id,fl);if(!ok)throw 0;delete MUSBUF["f"+id];const b=await fileMusic(id);if(!b){await delClip("mus_"+id);throw 1}
+    const lib=musLib();lib.push({id,name:fl.name.replace(/\.[^.]+$/,"").slice(0,40),dur:b.duration});musLibSave(lib);P.music={...musOf(P),src:"f:"+id};saveAll();toast("המוזיקה נוספה")}
+  catch(e){toast("הקובץ הזה לא נפתח כמוזיקה. נסו MP3 או M4A.",5000)}busy(false);renderPanel()};inp.click()}
 function renderPanel(){const qsW=P.qs.map((q,i)=>({q,i,o:orderFor(q)})).filter(x=>x.o.length);
   $("#ppanel").innerHTML=`<h3>מה מנגנים ומייצאים</h3><select id="scope" class="fl" style="width:100%;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-weight:700;margin:0">
     <option value="all">כל הסרט: פתיחה, כל השאלות, סיום</option>${qsW.map(x=>`<option value="${x.q.id}" ${SCOPE===x.q.id?"selected":""}>רק שאלה ${x.i+1}: ${esc(x.q.text.slice(0,34))}${x.q.text.length>34?"…":""}</option>`).join("")}</select>
@@ -944,6 +1074,7 @@ function renderPanel(){const qsW=P.qs.map((q,i)=>({q,i,o:orderFor(q)})).filter(x
   <h3>על המסך</h3>
   <div class="tg" style="padding-bottom:4px"><span>כתובית בתחתית התשובה</span></div><div class="seg"><button data-cap="kids" class="${capMode()==="kids"?"on":""}">שמות הילדים</button><button data-cap="group" class="${capMode()==="group"?"on":""}">שם הקבוצה</button><button data-cap="none" class="${capMode()==="none"?"on":""}">בלי כתובית</button></div>
   <p class="small muted" style="margin:6px 0 4px">${capMode()==="kids"?"קבוצה בלי שמות: בלי כתובית בכלל.":capMode()==="group"?"רק \"קבוצה 1\", \"קבוצה 2\"…":"בלי שמות ובלי מסגרת על התשובות."}</p>
+  <h3>מוזיקה</h3>${musPanel()}
   <div class="tg"><span>צלילים בכרטיסים</span><button class="sw ${P.sfx?"on":""}" data-tg="sfx" aria-label="צלילים"></button></div>
   <label class="fl">שם הסרט<input data-pf="title" value="${esc(P.title)}" maxlength="60"></label>
   <label class="fl">שורה מתחת לשם<input data-pf="sub" value="${esc(P.sub)}" maxlength="80" placeholder="סדנת קולנוע · כיתה ה׳2 · דצמבר 2026"></label>
@@ -960,8 +1091,17 @@ $("#ppanel").addEventListener("click",e=>{const b=e.target.closest("button");if(
   if(b.dataset.act==="fav"){const q=P.qs.find(x=>x.id===b.dataset.q);const o=orderFor(q).filter(x=>x!==b.dataset.g);o.push(b.dataset.g);P.qs.forEach(x=>{P.order[x.id]=orderFor(x)});P.order[q.id]=o;P.omode="mine";saveAll();renderPanel();toast("★ התשובה הזו נסגרת את השאלה");return}
   if(b.dataset.tg){P[b.dataset.tg]=!P[b.dataset.tg];saveAll();b.classList.toggle("on",P[b.dataset.tg]);still();return}
   if(b.dataset.cap){P.names=b.dataset.cap;saveAll();renderPanel();still();return}
-  if(b.dataset.qq){P.q=b.dataset.qq;saveAll();renderPanel();return}});
-$("#ppanel").addEventListener("input",e=>{const k=e.target.dataset.pf;if(!k)return;P[k]=e.target.value;saveSoon();clearTimeout(still._t);still._t=setTimeout(still,250)});
+  if(b.dataset.qq){P.q=b.dataset.qq;saveAll();renderPanel();return}
+  if(b.dataset.duck){P.music={...musOf(P),duck:b.dataset.duck};saveAll();renderPanel();return}
+  if(b.dataset.act==="mtest"){musTest();return}
+  if(b.dataset.act==="madd"){musTestStop();musPick();return}
+  if(b.dataset.act==="mperq"){P.music={...musOf(P),perQ:!musOf(P).perQ};saveAll();renderPanel();return}
+  if(b.dataset.act==="mdel"){const id=b.dataset.id;if(!confirm("למחוק את המוזיקה הזו מהמכשיר?"))return;musTestStop();musLibSave(musLib().filter(x=>x.id!==id));delClip("mus_"+id);delete MUSBUF["f"+id];
+    for(const k in PR){const p=PR[k];if(!p.music)continue;if(p.music.src==="f:"+id)p.music.src="sneak";for(const q in p.music.q||{})if(p.music.q[q]==="f:"+id)p.music.q[q]="same"}saveAll();renderPanel();return}});
+$("#ppanel").addEventListener("change",e=>{const el=e.target;if(el.dataset.mus==="src"){musTestStop();P.music={...musOf(P),src:el.value};saveAll();renderPanel();return}
+  if(el.dataset.musq){const m=musOf(P);m.q={...m.q,[el.dataset.musq]:el.value};P.music=m;saveAll();return}
+  if(el.dataset.mus==="vol"){P.music={...musOf(P),vol:+el.value};saveAll()}});
+$("#ppanel").addEventListener("input",e=>{if(e.target.dataset.mus==="vol"){const n=$("#mvolN");if(n)n.textContent=e.target.value;return}const k=e.target.dataset.pf;if(!k)return;P[k]=e.target.value;saveSoon();clearTimeout(still._t);still._t=setTimeout(still,250)});
 /* drag to reorder (fingers or mouse) */
 $("#ppanel").addEventListener("pointerdown",e=>{const h=e.target.closest(".hd");if(!h)return;e.preventDefault();
   const row=h.closest(".orow"),box=row.parentNode;row.classList.add("drag");try{h.setPointerCapture(e.pointerId)}catch(x){}
