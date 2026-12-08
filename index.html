@@ -482,11 +482,13 @@ const DEF_Q=["מה הדבר הכי מצחיק שקרה לכם?","אם הייתם
    The workshop (texts, groups, trims) lives in localStorage; the clips themselves in IndexedDB. */
 const LS="ylsh.projects";
 let PR={};try{PR=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){PR={}}
+/* 0.7: the default film title gained "!"; workshops that still carry the old default get it too */
+for(const k in PR){if(PR[k]&&PR[k].title==="יש לי שאלה")PR[k].title="יש לי שאלה!"}
 let P=null;
 let saveT=0;
 function saveAll(){if(P)P.at=Date.now();try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){toast("אין מקום לשמור במכשיר.")}}
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveAll,350)}
-function newProj(){return{pid:uid(),at:Date.now(),made:Date.now(),title:"יש לי שאלה",sub:"",endLine:"תודה לכל מי ששאל וענה!",credit:"סדנת קולנוע עם גל זיו",
+function newProj(){return{pid:uid(),at:Date.now(),made:Date.now(),title:"יש לי שאלה!",sub:"",endLine:"תודה לכל מי ששאל וענה!",credit:"סדנת קולנוע עם גל זיו",
   qs:DEF_Q.map(t=>({id:uid(),text:t})),groups:[],order:{},omode:"filmed",names:"kids",sfx:true,q:"sd",music:{src:"sneak",vol:70,duck:"bed",perQ:false,q:{}}}}
 const projList=()=>Object.values(PR).sort((a,b)=>b.at-a.at);
 const answers=p=>p.groups.reduce((a,g)=>a+p.qs.filter(q=>g.clips[q.id]).length,0);
@@ -619,7 +621,7 @@ function drawOpen(ctx,W,H,t,d){const u=H/720,R=rnd(7);
   BB.forEach(([bx,by,col,g,dl],i)=>{const k=back((t-dl)/.45);if(k<=0)return;const s=(64+R()*40)*u*k,w=s*1.3,h=s,x=bx*W,y=by*H+Math.sin(t*1.7+i)*7*u,rot=(R()-.5)*.5;
     ctx.save();ctx.translate(x,y);ctx.rotate(rot);sticker(ctx,()=>bubble(ctx,-w/2,-h/2,w,h,h*.32,i%2?1:-1,h*.28),col,C.ink,4*u,5*u);
     txt(ctx,g,0,2*u,h*.62,900,col===C.sky?"#fff":C.ink);ctx.restore()});
-  const title=P.title||"יש לי שאלה";const ft=fitText(ctx,title,W*.6,2,150*u,64*u,900),lh=ft.s*1.02,pad=ft.s*.42;
+  const title=P.title||"יש לי שאלה!";const ft=fitText(ctx,title,W*.6,2,150*u,64*u,900),lh=ft.s*1.02,pad=ft.s*.42;
   const bw=ft.w+pad*2.2,bh=lh*ft.lines.length+pad*1.4,k=back((t-.45)/.55);
   if(k>0){ctx.save();ctx.translate(W/2,H*.43);ctx.rotate(-.035);ctx.scale(k,k);
     sticker(ctx,()=>bubble(ctx,-bw/2,-bh/2,bw,bh,bh*.22,1,bh*.32),C.coral,C.ink,6*u,10*u);
