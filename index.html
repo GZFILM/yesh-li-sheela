@@ -193,37 +193,39 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
 .cfin{position:absolute;inset:0;display:grid;place-items:center;background:rgba(16,14,43,.92);text-align:center;padding:20px;z-index:4;overflow:auto}
 .cfin h2{font-size:clamp(26px,5vw,48px);margin-bottom:8px}
 @media (orientation:landscape){
-  #cam{display:block;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+  /* a column on the right for the buttons; the picture never sits under them */
+  #cam{display:block;--cw:136px;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
   #cam .ltop{display:contents}
   #cam #camGroup{display:none}
-  #cam .cstage{position:absolute;inset:0;padding:0}
+  #cam .cstage{position:absolute;top:0;bottom:0;left:var(--sl);right:calc(var(--cw) + var(--sr));padding:0}
   #cam .cbox{border:0;border-radius:0}
-  #cam .lx{position:absolute;z-index:6;top:calc(var(--st) + 10px);left:calc(var(--sl) + 12px);background:rgba(16,14,43,.6)}
-  #cam .mic{position:absolute;z-index:6;top:calc(var(--st) + 14px);left:calc(var(--sl) + 68px);max-width:210px;background:rgba(16,14,43,.6)}
-  #cam .mic.warn{background:rgba(255,91,58,.9)}
-  #cam .camq{--qh:84px;position:absolute;z-index:5;margin:0;top:calc(var(--st) + 8px);right:calc(var(--sr) + 12px);left:calc(var(--sl) + 292px);opacity:.94}
+  #cam .lx{position:absolute;z-index:6;top:calc(var(--st) + 10px);right:calc(var(--sr) + (var(--cw) - 46px) / 2)}
+  #cam .mic{position:absolute;z-index:6;top:calc(var(--st) + 66px);right:calc(var(--sr) + 8px);width:calc(var(--cw) - 16px);max-width:none;box-sizing:border-box;flex-direction:column;gap:5px;padding:6px 8px;border-radius:12px;font-size:11px}
+  #cam .mic span{max-width:100%}
+  #cam .mic .meter{width:100%}
+  #cam .camq{--qh:84px;position:absolute;z-index:5;margin:0;top:calc(var(--st) + 8px);left:calc(var(--sl) + 12px);right:calc(var(--cw) + var(--sr) + 12px);opacity:.94}
   #cam .camq.mini{--qh:46px}
-  #cam .camctl,#cam .creview{position:absolute;z-index:5;left:var(--sl);top:calc(var(--st) + 64px);bottom:0;width:136px;min-height:0;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:16px;padding:6px 10px calc(var(--sb) + 10px);background:linear-gradient(to right,rgba(16,14,43,.6),rgba(16,14,43,0))}
+  #cam .camctl,#cam .creview{position:absolute;z-index:5;right:var(--sr);width:var(--cw);top:calc(var(--st) + 124px);bottom:0;min-height:0;box-sizing:border-box;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:16px;padding:6px 10px calc(var(--sb) + 10px)}
   #cam .creview .btn{min-width:0;width:100%;font-size:15px;padding:8px 6px;min-height:58px}
-  #cam .cdots{position:absolute;z-index:5;bottom:calc(var(--sb) + 10px);left:calc(var(--sl) + 150px);right:130px;padding:0}
-  #cam .recb{top:auto;left:auto;bottom:calc(var(--sb) + 12px);right:calc(var(--sr) + 12px)}
-  #cam .camhas{bottom:calc(var(--sb) + 60px);left:calc(var(--sl) + 150px)}
+  #cam .cdots{position:absolute;z-index:5;bottom:calc(var(--sb) + 10px);left:calc(var(--sl) + 90px);right:calc(var(--cw) + var(--sr) + 90px);padding:0}
+  #cam .recb{top:auto;bottom:calc(var(--sb) + 12px);left:12px}
+  #cam .camhas{bottom:calc(var(--sb) + 60px)}
   #cam .cfin{z-index:8}
 }
 @media (orientation:landscape) and (max-height:560px){
-  #cam .lx{width:38px;height:38px;font-size:18px;top:calc(var(--st) + 8px)}
-  #cam .mic{top:calc(var(--st) + 10px);left:calc(var(--sl) + 58px);max-width:170px;font-size:12px;padding:5px 10px}
-  #cam .meter{width:48px}
-  #cam .camq{--qh:56px;padding:5px 10px;border-width:2px;border-radius:12px;box-shadow:none;left:calc(var(--sl) + 240px);top:calc(var(--st) + 6px)}
+  #cam{--cw:118px}
+  #cam .lx{width:38px;height:38px;font-size:18px;top:calc(var(--st) + 6px);right:calc(var(--sr) + (var(--cw) - 38px) / 2)}
+  #cam .mic{top:calc(var(--st) + 50px);padding:4px 6px;gap:3px;font-size:10px}
+  #cam .camq{--qh:56px;padding:5px 10px;border-width:2px;border-radius:12px;box-shadow:none;top:calc(var(--st) + 6px)}
   #cam .camq.mini{--qh:40px}
   #cam .camq .n{font-size:12px;padding:3px 8px}
-  #cam .camctl,#cam .creview{top:calc(var(--st) + 52px);width:116px;gap:8px}
-  #cam .shutter{width:64px;height:64px;border-width:4px}
-  #cam .shutter i{width:46px;height:46px}
-  #cam .cside{min-width:0;font-size:11px}
-  #cam .cside .ib{width:38px;height:38px}
-  #cam .creview .btn{min-height:44px;font-size:13px}
-  #cam .cdots{left:calc(var(--sl) + 126px);bottom:calc(var(--sb) + 6px)}
+  #cam .camctl,#cam .creview{top:calc(var(--st) + 92px);gap:6px;padding-bottom:calc(var(--sb) + 6px)}
+  #cam .shutter{width:62px;height:62px;border-width:4px}
+  #cam .shutter i{width:44px;height:44px}
+  #cam .cside{min-width:0;font-size:10px;gap:2px}
+  #cam .cside .ib{width:36px;height:36px}
+  #cam .creview .btn{min-height:40px;font-size:13px}
+  #cam .cdots{bottom:calc(var(--sb) + 6px);left:calc(var(--sl) + 80px);right:calc(var(--cw) + var(--sr) + 80px)}
   #cam .cdots button{width:28px;height:28px;font-size:12px}
 }
 
@@ -321,7 +323,8 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
 #drawer{position:fixed;top:0;bottom:0;right:0;z-index:51;width:min(360px,88vw);background:var(--cream);border-left:3px solid var(--ink);padding:calc(var(--st) + 18px) 14px 20px;transform:translateX(105%);transition:transform .25s;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
 #drawer.on{transform:none}
 .mi{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;text-align:right}
-.mi:active,.mi:hover{background:#fff}
+.mi:active{background:#fff}
+@media (hover:hover){.mi:hover{background:#fff}}
 .mi svg{width:26px;height:26px;stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .mi b{display:block;font-size:17px}.mi small{display:block;color:var(--ink2);font-size:13px}
 .mfoot{margin-top:auto;padding:14px 12px 0;font-size:12px;color:var(--ink2)}
