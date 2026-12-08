@@ -40,11 +40,17 @@ small{font-size:.8em}
 .ib{width:46px;height:46px;border-radius:14px;border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;flex:none}
 .ib:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .ib svg{width:22px;height:22px;stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
+main{max-width:1000px;margin:0 auto;padding:20px 18px 0}
+.sig{direction:ltr;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;margin:36px auto 0;padding:16px 18px calc(var(--sb) + 120px);max-width:1000px;color:var(--ink)}
+.sig .gz{font-weight:900;font-size:17px;letter-spacing:.06em}.sig .a{color:var(--coral)}
+.sig .line{font-size:10px;letter-spacing:.16em;color:var(--faint);font-weight:600}
+.sig .cr{direction:rtl;font-size:11.5px;color:var(--faint)}
+.ppanel .sig{padding:14px 0 6px;margin-top:10px}
 
 /* buttons, cards */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:10px 22px;border-radius:16px;border:3px solid var(--ink);background:#fff;font-weight:800;font-size:18px;box-shadow:var(--sh);transition:transform .06s,box-shadow .06s;text-align:center;line-height:1.15}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn{color:var(--ink)}
 .btn.pri{background:var(--coral);color:#fff}
 .btn.sun{background:var(--sun)}
 .btn.mint{background:var(--mint)}
@@ -366,6 +372,7 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px calc(var(--sb) + 120px)}
 </header>
 
 <main id="app"></main>
+<footer class="sig" id="sig"></footer>
 
 <!-- camera -->
 <div id="cam" class="layer" hidden>
@@ -1064,6 +1071,7 @@ function musPick(){const inp=document.createElement("input");inp.type="file";inp
   try{const id=uid();const ok=await putClip("mus_"+id,fl);if(!ok)throw 0;delete MUSBUF["f"+id];const b=await fileMusic(id);if(!b){await delClip("mus_"+id);throw 1}
     const lib=musLib();lib.push({id,name:fl.name.replace(/\.[^.]+$/,"").slice(0,40),dur:b.duration});musLibSave(lib);P.music={...musOf(P),src:"f:"+id};saveAll();toast("המוזיקה נוספה")}
   catch(e){toast("הקובץ הזה לא נפתח כמוזיקה. נסו MP3 או M4A.",5000)}busy(false);renderPanel()};inp.click()}
+function sigHTML(){return`<div class="sig"><span class="gz">G.Z <span class="a">a</span>LAB</span><span class="line">APPS BY GAL ZIV MOTION LAB · v${VERSION}</span><span class="cr">© כל הזכויות שמורות</span></div>`}
 function renderPanel(){const qsW=P.qs.map((q,i)=>({q,i,o:orderFor(q)})).filter(x=>x.o.length);
   $("#ppanel").innerHTML=`<h3>מה מנגנים ומייצאים</h3><select id="scope" class="fl" style="width:100%;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-weight:700;margin:0">
     <option value="all">כל הסרט: פתיחה, כל השאלות, סיום</option>${qsW.map(x=>`<option value="${x.q.id}" ${SCOPE===x.q.id?"selected":""}>רק שאלה ${x.i+1}: ${esc(x.q.text.slice(0,34))}${x.q.text.length>34?"…":""}</option>`).join("")}</select>
@@ -1082,7 +1090,7 @@ function renderPanel(){const qsW=P.qs.map((q,i)=>({q,i,o:orderFor(q)})).filter(x
   <label class="fl">קרדיט בסיום<input data-pf="credit" value="${esc(P.credit)}" maxlength="60"></label>
   <h3>איכות</h3><div class="seg"><button data-qq="sd" class="${P.q!=="hd"&&P.q!=="wa"?"on":""}">רגילה 720p</button><button data-qq="hd" class="${P.q==="hd"?"on":""}">גבוהה 1080p</button><button data-qq="wa" class="${P.q==="wa"?"on":""}">לוואטסאפ</button></div>
   ${P.q==="wa"?`<p class="small muted" style="margin:6px 0 0">קובץ קל, נשלח מהר ונראה טוב בטלפון. לעריכה ולהקרנה: "רגילה" או "גבוהה".</p>`:""}
-  <div class="exp"><button class="btn pri wide" id="exportBtn" style="margin-top:18px"><span class="col">⬇ ייצוא הסרט<small id="expInfo"></small></span></button></div>`;
+  ${sigHTML()}<div class="exp"><button class="btn pri wide" id="exportBtn" style="margin-top:18px"><span class="col">⬇ ייצוא הסרט<small id="expInfo"></small></span></button></div>`;
   const T=totalOf(buildSegs(P,SCOPE));{const z=SIZES[P.q||"sd"]||SIZES.sd;$("#expInfo").textContent=`MP4 · ${mmss(T)} דק׳ · בערך ${Math.max(1,Math.round((z.bps+z.abps)*T/8/1048576))}MB · הייצוא לוקח בערך את אותו זמן`}
   $("#scope").onchange=e=>{SCOPE=e.target.value;Player.stop();still();renderPanel()};
   $("#exportBtn").onclick=doExport}
@@ -1265,6 +1273,7 @@ function restoreSpot(){let sp=null;try{sp=JSON.parse(localStorage.getItem(SPOT)|
 function hideSplash(){const s=$("#splash");if(s.classList.contains("out"))return;s.classList.add("out");setTimeout(()=>s.hidden=true,550)}
 $("#splash").onclick=hideSplash;setTimeout(hideSplash,2600);
 (async()=>{for(const k in PR){const p=PR[k];if(!p||!p.qs){delete PR[k];continue}for(const g of p.groups)for(const qid in g.clips){const c=g.clips[qid];if(!(await IDB.has(c.id).catch(()=>true)))delete g.clips[qid]}}saveAll();restoreSpot()})();
+$("#sig").innerHTML=sigHTML().replace(/^<div class="sig">|<\/div>$/g,"");
 </script>
 </body>
 </html>
