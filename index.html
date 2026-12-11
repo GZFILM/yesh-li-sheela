@@ -76,7 +76,7 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px 0}
 /* gate */
 .gate .hero{position:relative;padding:26px 0 10px;text-align:center}
 .art{position:relative;height:clamp(310px,46vw,400px);display:grid;place-items:center}
-.big{position:relative;display:inline-flex;flex-direction:column;align-items:center;padding:.22em .55em .26em;background:var(--coral);color:#fff;border:5px solid var(--ink);border-radius:.42em;box-shadow:9px 9px 0 var(--ink);font-size:clamp(58px,11vw,124px);line-height:.95;letter-spacing:-.02em;transform:rotate(-2.5deg);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both .1s}
+.big{position:relative;display:inline-flex;font-weight:900;flex-direction:column;align-items:center;padding:.22em .55em .26em;background:var(--coral);color:#fff;border:5px solid var(--ink);border-radius:.42em;box-shadow:9px 9px 0 var(--ink);font-size:clamp(58px,11vw,124px);line-height:.95;letter-spacing:-.02em;transform:rotate(-2.5deg);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both .1s}
 .big::after{content:"";position:absolute;bottom:-.33em;right:18%;width:.5em;height:.4em;background:var(--coral);border:5px solid var(--ink);border-top:0;border-left:0;transform:skewX(-28deg);clip-path:polygon(0 0,100% 0,100% 100%)}
 .big span+span{font-size:1.18em}
 /* the yellow question mark that jumps out of the bubble corner, like the film opening */
@@ -124,6 +124,11 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px 0}
 .qchip{flex:none;max-width:260px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:2px solid var(--ink);border-radius:14px;background:#fff;font-weight:700;font-size:14px}
 .qchip i{font-style:normal;width:26px;height:26px;border-radius:8px;background:var(--c);border:2px solid var(--ink);display:grid;place-items:center;font-weight:900;flex:none}
 .qchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qchip{cursor:pointer;color:var(--ink);font-family:inherit;text-align:right}.qchip::after,.qedit::after{content:"✎";font-weight:700;opacity:.45;margin-inline-start:4px;flex:none}
+.qedit{all:unset;cursor:pointer;display:block;font-weight:800;font-size:18px;line-height:1.25}.qedit:hover,.qchip:hover{text-decoration:underline}
+.bhead h1 .qedit{font-size:inherit;font-weight:900;line-height:inherit}
+.oq .oh .qedit{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;min-width:0;flex:1;font-weight:800;font-size:14px}.oq .oh .qedit span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.athumb{padding:0;cursor:pointer;color:var(--ink);font-family:inherit}.athumb .pb{position:absolute;z-index:1;width:42px;height:42px;border-radius:50%;background:rgba(29,26,77,.8);border:2px solid #fff;color:#fff;display:grid;place-items:center;font-size:17px;padding-left:3px}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
 .gcard{display:flex;flex-direction:column;gap:8px;padding:16px;background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:var(--sh);text-align:right;min-height:150px;transition:transform .06s}
 .gcard:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
@@ -156,6 +161,7 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px 0}
 /* full screen layers */
 .layer{position:fixed;inset:0;z-index:40;background:#100e2b;color:#fff;display:flex;flex-direction:column}
 .layer .ltop{display:flex;align-items:center;gap:12px;padding:calc(var(--st) + 10px) 14px 10px}
+#peek .pkinfo{padding:10px 14px calc(var(--sb,0px) + 14px);text-align:center;font-weight:700;font-size:15px;opacity:.85}
 .layer .ltop .t{flex:1;min-width:0;font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lx{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
 
@@ -421,6 +427,11 @@ main{max-width:1000px;margin:0 auto;padding:20px 18px 0}
 </div>
 
 <!-- trim -->
+<div id="peek" class="layer" hidden>
+  <div class="ltop"><div class="t" id="pkTitle"></div><button class="btn sm sun" id="pkClose">✕ סגירה</button></div>
+  <div class="tvid"><video id="pkVideo" playsinline preload="auto"></video><button class="tap" id="pkTap" aria-label="ניגון ועצירה"></button></div>
+  <div class="pkinfo" id="pkInfo"></div>
+</div>
 <div id="trim" class="layer" hidden>
   <div class="ltop"><div class="t" id="trTitle"></div><button class="btn sm sun" id="trDone">✓ סיום</button></div>
   <div class="tvid"><video id="trVideo" playsinline preload="auto"></video><button class="tap" id="trTap" aria-label="ניגון"></button></div>
@@ -939,8 +950,8 @@ function renderSetup(){view="setup";setTop("");const first=!P.groups.length;
 
 function renderBoard(){view="board";GID=null;setTop(`<button class="btn sm" data-act="setup">✎ השאלות</button>`);
   const n=answers(P),S=buildSegs(P,"all"),T=totalOf(S);
-  $("#app").innerHTML=`<div class="bhead"><div class="t"><span class="eyebrow">הסדנה</span><h1>${esc(P.title)}</h1>${P.sub?`<p class="muted" style="margin:2px 0 0">${esc(P.sub)}</p>`:""}</div></div>
-  <div class="qchips">${P.qs.map((q,i)=>`<span class="qchip"><i style="--c:${qcol(i)}">${i+1}</i><span>${esc(q.text)}</span></span>`).join("")}</div>
+  $("#app").innerHTML=`<div class="bhead"><div class="t"><span class="eyebrow">הסדנה</span><h1><button class="qedit" data-act="tedit" title="שינוי השם">${esc(P.title)}</button></h1>${P.sub?`<p class="muted" style="margin:2px 0 0">${esc(P.sub)}</p>`:""}</div></div>
+  <div class="qchips">${P.qs.map((q,i)=>`<button class="qchip" data-act="qedit" data-q="${q.id}" title="עריכת השאלה"><i style="--c:${qcol(i)}">${i+1}</i><span>${esc(q.text)}</span></button>`).join("")}</div>
   <h2 class="sec">הקבוצות <span class="pill">${P.groups.length}</span></h2>
   <div class="ggrid">${P.groups.map(g=>{const has=P.qs.filter(q=>g.clips[q.id]).length,all=has===P.qs.length;
     return`<button class="gcard" data-act="group" data-g="${g.id}"><div class="gt"><b>${esc(g.name)}</b><span class="pill ${all?"done-pill":""}">${all?"✓ ":""}${has}/${P.qs.length}</span></div><div class="kids">${esc(joinNames(g.kids))||"<span style='opacity:.6'>בלי שמות</span>"}</div>
@@ -954,8 +965,8 @@ function renderGroup(gid){const g=P.groups.find(x=>x.id===gid);if(!g)return rend
   $("#app").innerHTML=`<button class="back" data-act="board">→ כל הקבוצות</button>
   <div class="bhead"><div class="t"><span class="eyebrow">קבוצה</span><h1>${esc(g.name)}</h1><p class="muted" style="margin:2px 0 0">${esc(joinNames(g.kids))||"בלי שמות"}</p></div>
   <button class="btn rec" data-act="shoot" data-g="${g.id}" data-q="${miss<0?0:miss}">● ${miss<0?"צילום מחדש":miss===0?"מתחילים לצלם":"ממשיכים מ-שאלה "+(miss+1)}</button></div>
-  <div class="alist">${P.qs.map((q,i)=>{const c=g.clips[q.id];return`<div class="arow"><div class="athumb" style="--c:${qcol(i)}">${c&&c.thumb?`<img src="${c.thumb}" alt="">`:i+1}${c?`<span class="du">${mmss(ansLen(c))}</span>`:""}</div>
-    <div class="atext"><b>${esc(q.text)}</b><small>${c?`${c.h>c.w?"<b style='color:#c4271b;display:inline'>צולם לאורך</b> · ":""}תשובה של ${mmss(ansLen(c))}${takesOf(c).length>1?` · ${takesOf(c).length} טייקים`:""}${isEdited(c)?` · נערכה`:" · עוד לא נחתכה"}`:"עוד לא צולמה"}</small></div>
+  <div class="alist">${P.qs.map((q,i)=>{const c=g.clips[q.id];return`<div class="arow">${c?`<button class="athumb" style="--c:${qcol(i)}" data-act="peek" data-g="${g.id}" data-q="${q.id}" aria-label="צפייה בתשובה">${c.thumb?`<img src="${c.thumb}" alt="">`:""}<span class="pb">▶</span><span class="du">${mmss(ansLen(c))}</span></button>`:`<div class="athumb" style="--c:${qcol(i)}">${i+1}</div>`}
+    <div class="atext"><button class="qedit" data-act="qedit" data-q="${q.id}" title="עריכת השאלה">${esc(q.text)}</button><small>${c?`${c.h>c.w?"<b style='color:#c4271b;display:inline'>צולם לאורך</b> · ":""}תשובה של ${mmss(ansLen(c))}${takesOf(c).length>1?` · ${takesOf(c).length} טייקים`:""}${isEdited(c)?` · נערכה`:" · עוד לא נחתכה"}`:"עוד לא צולמה"}</small></div>
     <div class="aact">${c?`<button class="btn sm sun" data-act="trim" data-g="${g.id}" data-q="${q.id}">✂ חיתוך</button><button class="btn sm" data-act="shoot" data-g="${g.id}" data-q="${i}">● שוב</button><button class="btn sm" data-act="import" data-g="${g.id}" data-q="${q.id}">מהגלריה</button><button class="btn sm mint" data-act="addtake" data-g="${g.id}" data-q="${q.id}">＋ טייק</button>`
       :`<button class="btn sm rec" data-act="shoot" data-g="${g.id}" data-q="${i}">● צילום</button><button class="btn sm" data-act="import" data-g="${g.id}" data-q="${q.id}">מהגלריה</button>`}</div></div>`}).join("")}</div>
   <p style="margin-top:26px"><button class="link danger" data-act="gdel" data-g="${g.id}">מחיקת הקבוצה</button></p>`}
@@ -1158,7 +1169,7 @@ function renderPanel(){const qsW=P.qs.map((q,i)=>({q,i,o:orderFor(q)})).filter(x
     <option value="all">כל הסרט: פתיחה, כל השאלות, סיום</option>${qsW.map(x=>`<option value="${x.q.id}" ${SCOPE===x.q.id?"selected":""}>רק שאלה ${x.i+1}: ${esc(x.q.text.slice(0,34))}${x.q.text.length>34?"…":""}</option>`).join("")}</select>
   <h3>סדר התשובות בכל שאלה</h3><div class="seg"><button data-om="filmed" class="${P.omode==="filmed"?"on":""}">כמו שצולם</button><button data-om="shuffle" class="${P.omode==="shuffle"?"on":""}">ערבוב</button><button data-om="mine" class="${P.omode==="mine"?"on":""}">הסדר שלי</button></div>
   <p class="small muted" style="margin:6px 0 0">גוררים ב-⠿ כדי לשנות סדר. ★ שולח את התשובה הכי טובה לסוף השאלה.${P.omode==="shuffle"?` <button class="link" data-act="reshuffle">ערבוב מחדש</button>`:""}</p>
-  ${qsW.map(({q,i,o})=>`<div class="oq" data-oq="${q.id}" style="--c:${qcol(i)}"><div class="oh"><i>${i+1}</i><span>${esc(q.text)}</span></div>${o.map(gid=>{const g=P.groups.find(x=>x.id===gid),c=g.clips[q.id];
+  ${qsW.map(({q,i,o})=>`<div class="oq" data-oq="${q.id}" style="--c:${qcol(i)}"><div class="oh"><button class="qedit" data-act="qedit" data-q="${q.id}" title="עריכת השאלה"><i>${i+1}</i><span>${esc(q.text)}</span></button></div>${o.map(gid=>{const g=P.groups.find(x=>x.id===gid),c=g.clips[q.id];
     return`<div class="orow" data-gid="${gid}"><span class="hd" aria-label="גרירה">⠿</span>${c.thumb?`<img src="${c.thumb}" alt="">`:`<span class="noimg"></span>`}<span class="on">${esc(g.name)}<small>${esc(joinNames(g.kids))} ${mmss(ansLen(c))}</small></span><button class="star" data-act="fav" data-q="${q.id}" data-g="${gid}" aria-label="לסוף">★</button></div>`}).join("")}</div>`).join("")}
   <h3>על המסך</h3>
   <div class="tg" style="padding-bottom:4px"><span>כתובית בתחתית התשובה</span></div><div class="seg"><button data-cap="kids" class="${capMode()==="kids"?"on":""}">שמות הילדים</button><button data-cap="group" class="${capMode()==="group"?"on":""}">שם הקבוצה</button><button data-cap="none" class="${capMode()==="none"?"on":""}">בלי כתובית</button></div>
@@ -1267,10 +1278,11 @@ const isInstalled=()=>{try{return matchMedia("(display-mode: standalone)").match
 const ico=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
 const MI={home:ico('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),share:ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
   install:ico('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/>'),mic:ico('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
-  update:ico('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),news:ico('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>'),about:ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')};
+  update:ico('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),news:ico('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>'),about:ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),film:ico('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/>')};
 function renderMenu(){const it=(go,ic,b,s)=>`<button class="mi" data-go="${go}">${ic}<span><b>${b}</b>${s?`<small>${s}</small>`:""}</span></button>`;
   $("#drawer").innerHTML=it("home",MI.home,"בית","כל הסדנאות")+it("share",MI.share,"שיתוף","שליחת הקישור לאפליקציה")
     +it("install",MI.install,"הורדת האייקון לטלפון",isInstalled()?"כבר מותקן כאן. ככה מוסיפים למכשיר נוסף":"או לטאבלט. נפתח כמו אפליקציה")
+    +it("film",MI.film,"הסרט: צפייה וייצוא",P?esc(P.title):"הסדנה האחרונה")
     +it("mic",MI.mic,"בדיקת מיקרופון","לפני הסדנה: לראות שהמיקרופון מחובר")
     +it("update",MI.update,"עדכון האפליקציה","גרסה "+VERSION+". לוחצים, והיא מתעדכנת לבד")
     +it("news",MI.news,"מה חדש","")+it("about",MI.about,"אודות ופרטיות","")+`<div class="mfoot">גרסה ${VERSION} · ${APP_DATE} · אב-טיפוס<br>© כל הזכויות שמורות · <span style="direction:ltr;display:inline-block">G.Z aLAB</span></div>`}
@@ -1286,6 +1298,8 @@ function installSheet(){const here=isInstalled(),other=[`פותחים את הק�
 $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=b.dataset.go;menu(false);
   if(g==="home"){closeAllLayers();go(renderHome);return}
   if(g==="mic"){micSheet(false);return}
+  if(g==="film"){if(!P){const L=projList();if(!L.length){toast("עוד אין סדנה. מתחילים ב\"סדנה חדשה\".");return}P=PR[L[0].pid]}
+    if(!answers(P)){toast("מצלמים קודם תשובה אחת.");return}const op=!$("#play").hidden;if(!op){closeAllLayers();if(view!=="board"&&view!=="group")go(renderBoard)}if(!op)openPlay();return}
   if(g==="update"){checkUpdate();return}
   if(g==="share"){try{if(navigator.share){await navigator.share({title:"יש לי שאלה",text:"מצלמים ראיונות של ילדים בסדנה, והסרט נערך לבד.",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(err){toast(APP_URL,5000)}return}
@@ -1296,7 +1310,24 @@ $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-
     <p><b>גרפיקה וצלילים:</b> נוצרו בתוך האפליקציה. הגופן: Rubik (רישיון חופשי, Google Fonts).</p>
     <p class="small">גרסה ${VERSION} · ${APP_DATE}<br><span dir="ltr">© 2026 G.Z aLAB</span></p>`);return}
 });
-function closeAllLayers(){if(!$("#cam").hidden&&!Cam.rec)Cam.close();if(!$("#trim").hidden)Trim.close();if(!$("#play").hidden){Player.stop();$("#play").hidden=true;document.body.classList.remove("noscroll")}}
+/* watching one answer from the group page: all its takes, without the parts cut out */
+const Peek={tok:0,
+  async open(gid,qid){const g=P.groups.find(x=>x.id===gid),q=P.qs.find(x=>x.id===qid),c=g&&g.clips[qid];if(!c)return;
+    this.parts=[];takesOf(c).forEach((t,ti)=>keptOf(t).forEach(([a,b])=>this.parts.push({id:t.id,a,b,ti})));if(!this.parts.length)return;
+    this.nt=takesOf(c).length;$("#pkTitle").textContent=`▶ ${g.name} · שאלה ${P.qs.indexOf(q)+1}: ${q.text}`;
+    $("#peek").hidden=false;document.body.classList.add("noscroll");unlockAudio();this.go(0)},
+  async go(i){const tok=++this.tok,v=$("#pkVideo"),p=this.parts[i];this.i=i;this.end=false;
+    if(v.dataset.id!==p.id){v.pause();v.src=await clipURL(p.id);v.dataset.id=p.id;await meta(v)}if(tok!==this.tok)return;
+    await seek(v,p.a);if(tok!==this.tok)return;v.muted=false;v.play().catch(()=>{});this.info()},
+  info(){$("#pkInfo").textContent=this.end?"הסוף. נוגעים בתמונה כדי לראות שוב":(this.nt>1?`טייק ${this.parts[this.i].ti+1} מתוך ${this.nt} · `:"")+"נוגעים בתמונה כדי לעצור"},
+  tick(){if($("#peek").hidden||this.end)return;const v=$("#pkVideo"),p=this.parts[this.i];if(!p)return;
+    if(v.currentTime>=p.b-.04||v.ended){if(this.i+1<this.parts.length)this.go(this.i+1);else{v.pause();this.end=true;this.info()}}},
+  tap(){const v=$("#pkVideo");if(this.end){this.go(0);return}if(v.paused)v.play().catch(()=>{});else v.pause()},
+  close(){this.tok++;const v=$("#pkVideo");v.pause();v.removeAttribute("src");delete v.dataset.id;v.load();$("#peek").hidden=true;document.body.classList.remove("noscroll")}};
+$("#pkVideo").addEventListener("timeupdate",()=>Peek.tick());$("#pkVideo").addEventListener("ended",()=>Peek.tick());
+setInterval(()=>{if(!$("#peek").hidden)Peek.tick()},50);
+$("#pkTap").onclick=()=>Peek.tap();$("#pkClose").onclick=()=>Peek.close();
+function closeAllLayers(){if(!$("#peek").hidden)Peek.close();if(!$("#cam").hidden&&!Cam.rec)Cam.close();if(!$("#trim").hidden)Trim.close();if(!$("#play").hidden){Player.stop();$("#play").hidden=true;document.body.classList.remove("noscroll")}}
 function checkUpdate(){
   if(!navigator.onLine){toast("אין חיבור לאינטרנט. נסו שוב כשיש קליטה או וויי-פיי.");return}
   if(Cam.rec||!$("#busy").hidden){toast("מסיימים קודם את הצילום או הייצוא, ואז מעדכנים.");return}
@@ -1312,13 +1343,15 @@ if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))addEventL
 
 /* ============ ACTIONS ============ */
 function openProj(pid){P=PR[pid];if(!P)return renderHome();go(renderBoard)}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.closest("#ppanel"))return;const a=b.dataset.act;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||(b.closest("#ppanel")&&b.dataset.act!=="qedit"))return;const a=b.dataset.act;
   if(a==="new"){P=newProj();PR[P.pid]=P;saveAll();go(renderSetup);return}
   if(a==="open"){openProj(b.dataset.pid);return}
   if(a==="home"){if(P&&!P.groups.length&&!answers(P)&&!P._touched){delete PR[P.pid];saveAll()}go(renderHome);return}
   if(a==="pdel"){const p=PR[b.dataset.pid];ask("למחוק את הסדנה?",`"${esc(p.title)}" וכל ${answers(p)} התשובות שצולמו יימחקו מהמכשיר. אי אפשר לבטל.`,"מחיקה",()=>{p.groups.forEach(g=>Object.values(g.clips).forEach(delAns));delete PR[p.pid];saveAll();renderHome()});return}
   if(a==="board"){go(renderBoard);return}
   if(a==="setup"){go(renderSetup);return}
+  if(a==="qedit"||a==="tedit"){closeAllLayers();go(renderSetup);setTimeout(()=>{const t=a==="tedit"?$("#fTitle"):document.querySelector(`[data-qt="${b.dataset.q}"]`);if(t){t.scrollIntoView({block:"center"});t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}},60);return}
+  if(a==="peek"){Peek.open(b.dataset.g,b.dataset.q);return}
   if(a==="qadd"){P.qs.push({id:uid(),text:""});saveAll();renderSetup();const t=[...document.querySelectorAll("[data-qt]")].pop();t&&t.focus();return}
   if(a==="qup"||a==="qdown"){const i=+b.dataset.i,j=a==="qup"?i-1:i+1;if(j<0||j>=P.qs.length)return;[P.qs[i],P.qs[j]]=[P.qs[j],P.qs[i]];saveAll();renderSetup();return}
   if(a==="qdel"){const i=+b.dataset.i,q=P.qs[i],n=P.groups.filter(g=>g.clips[q.id]).length;if(P.qs.length<=1){toast("צריך לפחות שאלה אחת.");return}
