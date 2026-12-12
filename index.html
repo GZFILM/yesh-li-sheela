@@ -7,9 +7,9 @@
 <meta name="description" content="מצלמים ראיונות של ילדים בסדנה, שאלה אחרי שאלה, ויוצאים עם סרט ערוך: כל התשובות של כל הקבוצות לכל שאלה.">
 <meta name="theme-color" content="#fff3dd">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png?i=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?i=2">
+<link rel="apple-touch-icon" href="icons/icon-180.png?i=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1319,7 +1319,7 @@ function installSheet(){const here=isInstalled(),other=[`פותחים את הק�
   const steps=here?other:IS_IOS&&!IOS_SAFARI?["פותחים את הקישור ב-<b>Safari</b> (המצפן הכחול).","לוחצים על כפתור השיתוף "+SHARE_ICON+".","בוחרים <b>\"הוסף למסך הבית\"</b>, ואז <b>\"הוסף\"</b>."]
     :IS_IOS?["לוחצים על כפתור השיתוף "+SHARE_ICON+". באייפד הוא למעלה, ליד הכתובת.","בוחרים <b>\"הוסף למסך הבית\"</b>.","לוחצים <b>\"הוסף\"</b>. האייקון מופיע ליד שאר האפליקציות."]
     :IS_ANDROID?["לוחצים על <b>שלוש הנקודות ⋮</b> למעלה ב-Chrome.","בוחרים <b>\"התקנת האפליקציה\"</b> או <b>\"הוספה למסך הבית\"</b>.","לוחצים <b>\"התקנה\"</b>."]:other;
-  info("האייקון במסך הבית",`<img class="appicon" src="icons/icon-192.png" alt=""><p style="text-align:center">${here?"האייקון כבר במכשיר הזה. ככה מוסיפים אותו למכשיר נוסף:":"ככה האפליקציה נפתחת מהאייקון, על כל המסך, כמו כל אפליקציה."}</p><ol class="steps">${steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join("")}</ol>`)}
+  info("האייקון במסך הבית",`<img class="appicon" src="icons/icon-192.png?i=2" alt=""><p style="text-align:center">${here?"האייקון כבר במכשיר הזה. ככה מוסיפים אותו למכשיר נוסף:":"ככה האפליקציה נפתחת מהאייקון, על כל המסך, כמו כל אפליקציה."}</p><ol class="steps">${steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join("")}</ol>`)}
 $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=b.dataset.go;menu(false);
   if(g==="home"){closeAllLayers();go(renderHome);return}
   if(g==="mic"){micSheet(false);return}

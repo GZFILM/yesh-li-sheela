@@ -1,6 +1,6 @@
 /* Yesh Li Sheela service worker: network first, cached copy when offline. Raise CACHE on every publish. */
 const CACHE = "ylsh-v0.10";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png?i=2", "./icons/icon-512.png?i=2"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
