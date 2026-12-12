@@ -361,6 +361,7 @@ button.athumb{padding:0;cursor:pointer;color:var(--ink);font-family:inherit}.ath
 .steps{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
 .steps li{display:flex;gap:12px;align-items:flex-start}
 .steps .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--sun);border:2px solid var(--ink);display:grid;place-items:center;font-weight:900}
+.oldic{margin-top:14px;border-top:2px dashed rgba(29,26,77,.25);padding-top:10px}.oldic summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center;text-decoration:underline}
 .appicon{display:block;width:84px;height:84px;margin:4px auto 8px;border-radius:20px;border:3px solid var(--ink)}
 .ver{margin:10px 0}.ver ul{margin:6px 0;padding-right:20px}
 .small{font-size:14px}
@@ -1315,11 +1316,16 @@ function menu(on){if(on)renderMenu();$("#drawer").classList.toggle("on",on);$("#
 $("#menuBtn").onclick=()=>menu(true);$("#scrim").onclick=()=>menu(false);
 addEventListener("keydown",e=>{if(e.key==="Escape"){menu(false);if(!$("#sheet").hidden)closeSheet()}});
 const SHARE_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f7bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px" aria-label="כפתור השיתוף"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+/* the picture is saved on the device the day the icon is added; an iPad or iPhone never swaps it, only a new icon shows the new one (with its own empty storage) */
+function oldIconHTML(){const ios=IS_IOS,st=ios?["מעתיקים את הקישור בכפתור למטה, ופותחים אותו ב-<b>Safari</b>.","ב-Safari מרעננים את הדף (החץ העגול ליד הכתובת).","כפתור השיתוף "+SHARE_ICON+", <b>\"הוסף למסך הבית\"</b>, <b>\"הוסף\"</b>. האייקון החדש מופיע ליד הישן."]
+    :["פותחים את הקישור ב-<b>Chrome</b> ומרעננים את הדף.","אם Chrome מציע לעדכן את האייקון, מאשרים. זה יכול לקחת כמה ימים."];
+  return`<details class="oldic"><summary>יש לכם אייקון ישן? ככה מחליפים</summary><ol class="steps">${st.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join("")}</ol><p class="small"><b>לא מוחקים את האייקון הישן לפני ששמרתם את הסרטים.</b> ${ios?"הסדנאות שמורות בתוך האייקון הישן, והחדש מתחיל ריק.":"מחיקה יכולה למחוק גם את הסדנאות."}</p><button class="btn wide" id="cpUrl">העתקת הקישור</button></details>`}
 function installSheet(){const here=isInstalled(),other=[`פותחים את הקישור במכשיר השני:<br><b dir="ltr">${esc(APP_URL.replace(/^https?:\/\//,""))}</b>`,"<b>אייפד ואייפון:</b> ב-Safari, כפתור השיתוף "+SHARE_ICON+", ואז \"הוסף למסך הבית\".","<b>אנדרואיד:</b> ב-Chrome, שלוש הנקודות ⋮, ואז \"התקנת האפליקציה\"."];
   const steps=here?other:IS_IOS&&!IOS_SAFARI?["פותחים את הקישור ב-<b>Safari</b> (המצפן הכחול).","לוחצים על כפתור השיתוף "+SHARE_ICON+".","בוחרים <b>\"הוסף למסך הבית\"</b>, ואז <b>\"הוסף\"</b>."]
     :IS_IOS?["לוחצים על כפתור השיתוף "+SHARE_ICON+". באייפד הוא למעלה, ליד הכתובת.","בוחרים <b>\"הוסף למסך הבית\"</b>.","לוחצים <b>\"הוסף\"</b>. האייקון מופיע ליד שאר האפליקציות."]
     :IS_ANDROID?["לוחצים על <b>שלוש הנקודות ⋮</b> למעלה ב-Chrome.","בוחרים <b>\"התקנת האפליקציה\"</b> או <b>\"הוספה למסך הבית\"</b>.","לוחצים <b>\"התקנה\"</b>."]:other;
-  info("האייקון במסך הבית",`<img class="appicon" src="icons/icon-192.png?i=2" alt=""><p style="text-align:center">${here?"האייקון כבר במכשיר הזה. ככה מוסיפים אותו למכשיר נוסף:":"ככה האפליקציה נפתחת מהאייקון, על כל המסך, כמו כל אפליקציה."}</p><ol class="steps">${steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join("")}</ol>`)}
+  info("האייקון במסך הבית",`<img class="appicon" src="icons/icon-192.png?i=2" alt=""><p style="text-align:center">${here?"האייקון כבר במכשיר הזה. ככה מוסיפים אותו למכשיר נוסף:":"ככה האפליקציה נפתחת מהאייקון, על כל המסך, כמו כל אפליקציה."}</p><ol class="steps">${steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join("")}</ol>${oldIconHTML()}`);
+  $("#cpUrl").onclick=async()=>{try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(e){toast(APP_URL,5000)}}}
 $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=b.dataset.go;menu(false);
   if(g==="home"){closeAllLayers();go(renderHome);return}
   if(g==="mic"){micSheet(false);return}
