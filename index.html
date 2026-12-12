@@ -161,7 +161,8 @@ button.athumb{padding:0;cursor:pointer;color:var(--ink);font-family:inherit}.ath
 /* full screen layers */
 .layer{position:fixed;inset:0;z-index:40;background:#100e2b;color:#fff;display:flex;flex-direction:column}
 .layer .ltop{display:flex;align-items:center;gap:12px;padding:calc(var(--st) + 10px) 14px 10px}
-#peek .pkinfo{padding:10px 14px calc(var(--sb,0px) + 14px);text-align:center;font-weight:700;font-size:15px;opacity:.85}
+.athumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#14123a;pointer-events:none}.athumb .pb,.athumb .du{z-index:2}.athumb.on .pb{display:none}.athumb.on.paused .pb{display:grid}
+.gnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.gnav .back{margin:0}
 .layer .ltop .t{flex:1;min-width:0;font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lx{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
 
@@ -433,11 +434,6 @@ button.athumb{padding:0;cursor:pointer;color:var(--ink);font-family:inherit}.ath
 </div>
 
 <!-- trim -->
-<div id="peek" class="layer" hidden>
-  <div class="ltop"><div class="t" id="pkTitle"></div><button class="btn sm sun" id="pkClose">✕ סגירה</button></div>
-  <div class="tvid"><video id="pkVideo" playsinline preload="auto"></video><button class="tap" id="pkTap" aria-label="ניגון ועצירה"></button></div>
-  <div class="pkinfo" id="pkInfo"></div>
-</div>
 <div id="trim" class="layer" hidden>
   <div class="ltop"><div class="t" id="trTitle"></div><button class="btn sm sun" id="trDone">✓ סיום</button></div>
   <div class="tvid"><video id="trVideo" playsinline preload="auto"></video><button class="tap" id="trTap" aria-label="ניגון"></button></div>
@@ -969,7 +965,7 @@ function renderBoard(){view="board";GID=null;setTop(`<button class="btn sm" data
 
 function renderGroup(gid){const g=P.groups.find(x=>x.id===gid);if(!g)return renderBoard();view="group";GID=gid;setTop(`<button class="btn sm" data-act="gedit" data-g="${g.id}">✎ שמות</button>`);
   const miss=P.qs.findIndex(q=>!g.clips[q.id]);
-  $("#app").innerHTML=`<button class="back" data-act="board">→ כל הקבוצות</button>
+  $("#app").innerHTML=`<div class="gnav"><button class="back" data-act="board">→ כל הקבוצות</button>${answers(P)?`<button class="back" data-act="play">צפייה וייצוא ←</button>`:""}</div>
   <div class="bhead"><div class="t"><span class="eyebrow">קבוצה</span><h1>${esc(g.name)}</h1><p class="muted" style="margin:2px 0 0">${esc(joinNames(g.kids))||"בלי שמות"}</p></div>
   <button class="btn rec" data-act="shoot" data-g="${g.id}" data-q="${miss<0?0:miss}">● ${miss<0?"צילום מחדש":miss===0?"מתחילים לצלם":"ממשיכים מ-שאלה "+(miss+1)}</button></div>
   <div class="alist">${P.qs.map((q,i)=>{const c=g.clips[q.id];return`<div class="arow">${c?`<button class="athumb" style="--c:${qcol(i)}" data-act="peek" data-g="${g.id}" data-q="${q.id}" aria-label="צפייה בתשובה">${c.thumb?`<img src="${c.thumb}" alt="">`:""}<span class="pb">▶</span><span class="du">${mmss(ansLen(c))}</span></button>`:`<div class="athumb" style="--c:${qcol(i)}">${i+1}</div>`}
@@ -1144,7 +1140,7 @@ const Trim={g:null,q:null,c:null,ti:0,cutA:null,dur:0,drag:null,stopAt:null,
 /* ============ PLAY & EXPORT ============ */
 let SCOPE="all";
 function openPlay(){if(!answers(P)){toast("מצלמים קודם תשובה אחת.");return}$("#play").hidden=false;document.body.classList.add("noscroll");PPOS=0;renderPanel();still();rememberSpot()}
-function closePlay(){Player.stop();$("#play").hidden=true;document.body.classList.remove("noscroll");renderBoard();rememberSpot()}
+function closePlay(){Player.stop();$("#play").hidden=true;document.body.classList.remove("noscroll");view==="group"&&GID?renderGroup(GID):renderBoard();rememberSpot()}
 $("#playClose").onclick=closePlay;
 async function still(){await fontsReady;const cv=$("#pcv"),S=buildSegs(P,SCOPE),T=totalOf(S);if(PPOS>0&&PPOS<T-.1)return showAt(PPOS);PPOS=0;pTicks(S,T);const s=S[0];drawFrame(cv.getContext("2d"),cv.width,cv.height,S,s&&s.k==="open"?2.2:2.4,()=>null);
   setPos(0,T)}
@@ -1339,24 +1335,24 @@ $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-
     <p><b>גרפיקה וצלילים:</b> נוצרו בתוך האפליקציה. הגופן: Rubik (רישיון חופשי, Google Fonts).</p>
     <p class="small">גרסה ${VERSION} · ${APP_DATE}<br><span dir="ltr">© 2026 G.Z aLAB</span></p>`);return}
 });
-/* watching one answer from the group page: all its takes, without the parts cut out */
-const Peek={tok:0,
-  async open(gid,qid){const g=P.groups.find(x=>x.id===gid),q=P.qs.find(x=>x.id===qid),c=g&&g.clips[qid];if(!c)return;
-    this.parts=[];takesOf(c).forEach((t,ti)=>keptOf(t).forEach(([a,b])=>this.parts.push({id:t.id,a,b,ti})));if(!this.parts.length)return;
-    this.nt=takesOf(c).length;$("#pkTitle").textContent=`▶ ${g.name} · שאלה ${P.qs.indexOf(q)+1}: ${q.text}`;
-    $("#peek").hidden=false;document.body.classList.add("noscroll");unlockAudio();this.go(0)},
-  async go(i){const tok=++this.tok,v=$("#pkVideo"),p=this.parts[i];this.i=i;this.end=false;
-    if(v.dataset.id!==p.id){v.pause();v.src=await clipURL(p.id);v.dataset.id=p.id;await meta(v)}if(tok!==this.tok)return;
-    await seek(v,p.a);if(tok!==this.tok)return;v.muted=false;v.play().catch(()=>{});this.info()},
-  info(){$("#pkInfo").textContent=this.end?"הסוף. נוגעים בתמונה כדי לראות שוב":(this.nt>1?`טייק ${this.parts[this.i].ti+1} מתוך ${this.nt} · `:"")+"נוגעים בתמונה כדי לעצור"},
-  tick(){if($("#peek").hidden||this.end)return;const v=$("#pkVideo"),p=this.parts[this.i];if(!p)return;
-    if(v.currentTime>=p.b-.04||v.ended){if(this.i+1<this.parts.length)this.go(this.i+1);else{v.pause();this.end=true;this.info()}}},
-  tap(){const v=$("#pkVideo");if(this.end){this.go(0);return}if(v.paused)v.play().catch(()=>{});else v.pause()},
-  close(){this.tok++;const v=$("#pkVideo");v.pause();v.removeAttribute("src");delete v.dataset.id;v.load();$("#peek").hidden=true;document.body.classList.remove("noscroll")}};
-$("#pkVideo").addEventListener("timeupdate",()=>Peek.tick());$("#pkVideo").addEventListener("ended",()=>Peek.tick());
-setInterval(()=>{if(!$("#peek").hidden)Peek.tick()},50);
-$("#pkTap").onclick=()=>Peek.tap();$("#pkClose").onclick=()=>Peek.close();
-function closeAllLayers(){if(!$("#peek").hidden)Peek.close();if(!$("#cam").hidden&&!Cam.rec)Cam.close();if(!$("#trim").hidden)Trim.close();if(!$("#play").hidden){Player.stop();$("#play").hidden=true;document.body.classList.remove("noscroll")}}
+/* watching one answer inside its own small picture on the group page: all its takes, without the parts cut out */
+const Peek={tok:0,el:null,v:null,
+  video(){if(this.v)return this.v;const v=this.v=document.createElement("video");v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
+    ["timeupdate","ended"].forEach(n=>v.addEventListener(n,()=>this.tick()));["play","pause"].forEach(n=>v.addEventListener(n,()=>{if(this.el)this.el.classList.toggle("paused",v.paused&&!this.busy)}));return v},
+  tap(el,gid,qid){if(this.el===el){const v=this.v;if(this.busy)return;if(v.paused)v.play().catch(()=>{});else v.pause();return}this.open(el,gid,qid)},
+  open(el,gid,qid){this.close();const g=P.groups.find(x=>x.id===gid),c=g&&g.clips[qid];if(!c)return;
+    this.parts=[];let off=0;takesOf(c).forEach(t=>keptOf(t).forEach(([a,b])=>{this.parts.push({id:t.id,a,b,off});off+=b-a}));if(!this.parts.length)return;
+    this.el=el;this.total=off;el.classList.add("on");el.insertBefore(this.video(),el.querySelector(".pb"));this.v.style.visibility="hidden";this.go(0)},
+  async go(i){const tok=++this.tok,v=this.v,p=this.parts[i];this.i=i;this.busy=true;
+    if(v.dataset.id!==p.id){v.pause();const u=await clipURL(p.id);if(tok!==this.tok)return;v.src=u;v.dataset.id=p.id;await meta(v);if(tok!==this.tok)return}
+    await seek(v,p.a);if(tok!==this.tok)return;v.style.visibility="";this.busy=false;v.play().catch(()=>{if(tok===this.tok)this.el.classList.add("paused")})},
+  tick(){if(!this.el||this.busy)return;if(!this.el.isConnected)return this.close();const v=this.v,p=this.parts[this.i];
+    this.el.querySelector(".du").textContent=mmss(p.off+Math.max(0,v.currentTime-p.a))+" / "+mmss(this.total);
+    if(v.currentTime>=p.b-.04||v.ended){if(this.i+1<this.parts.length)this.go(this.i+1);else this.close()}},
+  close(){this.tok++;this.busy=false;const el=this.el,v=this.v;this.el=null;if(!el)return;v.pause();v.removeAttribute("src");delete v.dataset.id;v.load();v.remove();el.classList.remove("on","paused");el.querySelector(".du").textContent=mmss(this.total)}};
+setInterval(()=>Peek.tick(),50);
+document.addEventListener("click",e=>{if(Peek.el&&!Peek.el.contains(e.target))Peek.close()},true);
+function closeAllLayers(){Peek.close();if(!$("#cam").hidden&&!Cam.rec)Cam.close();if(!$("#trim").hidden)Trim.close();if(!$("#play").hidden){Player.stop();$("#play").hidden=true;document.body.classList.remove("noscroll")}}
 function checkUpdate(){
   if(!navigator.onLine){toast("אין חיבור לאינטרנט. נסו שוב כשיש קליטה או וויי-פיי.");return}
   if(Cam.rec||!$("#busy").hidden){toast("מסיימים קודם את הצילום או הייצוא, ואז מעדכנים.");return}
@@ -1380,7 +1376,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="board"){go(renderBoard);return}
   if(a==="setup"){go(renderSetup);return}
   if(a==="qedit"||a==="tedit"){closeAllLayers();go(renderSetup);setTimeout(()=>{const t=a==="tedit"?$("#fTitle"):document.querySelector(`[data-qt="${b.dataset.q}"]`);if(t){t.scrollIntoView({block:"center"});t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}},60);return}
-  if(a==="peek"){Peek.open(b.dataset.g,b.dataset.q);return}
+  if(a==="peek"){Peek.tap(b,b.dataset.g,b.dataset.q);return}
   if(a==="qadd"){P.qs.push({id:uid(),text:""});saveAll();renderSetup();const t=[...document.querySelectorAll("[data-qt]")].pop();t&&t.focus();return}
   if(a==="qup"||a==="qdown"){const i=+b.dataset.i,j=a==="qup"?i-1:i+1;if(j<0||j>=P.qs.length)return;[P.qs[i],P.qs[j]]=[P.qs[j],P.qs[i]];saveAll();renderSetup();return}
   if(a==="qdel"){const i=+b.dataset.i,q=P.qs[i],n=P.groups.filter(g=>g.clips[q.id]).length;if(P.qs.length<=1){toast("צריך לפחות שאלה אחת.");return}
