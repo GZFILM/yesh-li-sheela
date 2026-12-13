@@ -267,6 +267,10 @@ button.athumb{padding:0;cursor:pointer;color:var(--ink);font-family:inherit}.ath
 .ttakes .link{color:#ffb3ab;font-weight:700}
 .strip .cut{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(214,50,38,.88) 0 8px,rgba(120,14,10,.88) 8px 16px);border-left:2px solid #fff;border-right:2px solid #fff;pointer-events:none}
 .strip .cut button{pointer-events:auto;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);background:#fff;color:var(--ink);font-weight:900;font-size:17px;padding:0;line-height:1}
+.strip .inans{position:absolute;top:0;bottom:0;background:rgba(43,196,160,.62);border-left:2px solid #fff;border-right:2px solid #fff;pointer-events:none;display:grid;place-items:center;overflow:hidden;color:var(--ink);font-weight:900;font-size:13px;white-space:nowrap}
+#trAdd{display:none;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px 0;font-weight:700}
+#trim.adding #trAdd{display:flex}#trim.adding :is(#trTakes,#trCut,#trReset,#trDone){display:none}
+#trAdd .btn{min-height:44px;font-size:16px;padding:6px 16px}#trAdd .link{color:#ffb3ab;font-weight:700}
 .strip .cutA{position:absolute;top:-10px;bottom:-10px;width:5px;margin-left:-2.5px;background:#ff5a4e;border-radius:3px;pointer-events:none}
 .tbtns{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px calc(var(--sb) + 14px);direction:ltr}
 .tbtns .btn{direction:rtl}
@@ -439,6 +443,7 @@ button.athumb{padding:0;cursor:pointer;color:var(--ink);font-family:inherit}.ath
   <div class="ltop"><div class="t" id="trTitle"></div><button class="btn sm sun" id="trDone">✓ סיום</button></div>
   <div class="tvid"><video id="trVideo" playsinline preload="auto"></video><button class="tap" id="trTap" aria-label="ניגון"></button></div>
   <div class="ttakes" id="trTakes"></div>
+  <div id="trAdd"><span>מסמנים התחלה וסוף של הקטע הנוסף. הירוק כבר בתשובה.</span><button class="btn mint" id="trAddOk">✓ להוסיף לתשובה</button><button class="link" id="trAddNo">ביטול</button></div>
   <div class="tinfo"><span id="trIn"></span><span class="len" id="trLen"></span><span id="trOut"></span></div>
   <div class="strip" id="strip"><div class="film" id="film"></div><div class="shade" id="shL"></div><div class="shade" id="shR"></div><div class="sel" id="sel"></div><div id="cuts"></div><div class="ph" id="ph"></div><div class="h" id="hIn"><i></i></div><div class="h" id="hOut"><i></i></div></div>
   <div class="tbtns">
@@ -529,6 +534,11 @@ const clipLen=c=>Math.max(.5,(c.out??c.dur)-(c.in||0));
 const takesOf=c=>c?[c,...(c.more||[])]:[];
 function keptOf(t){let parts=[[t.in||0,t.out??t.dur]];for(const[x,y]of(t.cuts||[])){const n=[];for(const[a,b]of parts){if(y<=a||x>=b){n.push([a,b]);continue}if(x>a)n.push([a,x]);if(y<b)n.push([y,b])}parts=n}
   return parts.filter(([a,b])=>b-a>=.25)}
+/* the parts of a take that are not in the answer */
+function gapsOf(t){const g=[];let p=0;for(const[a,b]of keptOf(t)){if(a-p>=.5)g.push([p,a]);p=b}if(t.dur-p>=.5)g.push([p,t.dur]);return g}
+/* put [a,b] back into the answer, next to the parts already in it */
+function addPart(t,a,b){const M=[];for(const r of [...keptOf(t),[a,b]].sort((x,y)=>x[0]-y[0])){const l=M[M.length-1];if(l&&r[0]<=l[1]+.05)l[1]=Math.max(l[1],r[1]);else M.push([...r])}
+  t.in=M[0][0];t.out=M[M.length-1][1];t.cuts=M.slice(1).map((r,i)=>[M[i][1],r[0]])}
 const takeLen=t=>{const k=keptOf(t);return k.length?k.reduce((n,[a,b])=>n+b-a,0):clipLen(t)};
 const ansLen=c=>takesOf(c).reduce((n,t)=>n+takeLen(t),0);
 const isEdited=c=>takesOf(c).some(t=>t.in>.05||t.out<t.dur-.05||(t.cuts&&t.cuts.length));
@@ -1082,18 +1092,24 @@ $("#file").onchange=async e=>{const f=e.target.files&&e.target.files[0];const pk
 
 /* ============ TRIM ============
    Watch the answer, tap "התחלה כאן" when the kids start and "סוף כאן" when they finish. Or drag the yellow handles. */
-const Trim={g:null,q:null,c:null,ti:0,cutA:null,dur:0,drag:null,stopAt:null,
+const Trim={g:null,q:null,c:null,ti:0,cutA:null,dur:0,drag:null,stopAt:null,add:null,
+  /* the range the yellow handles hold: the answer itself, or the new part being added */
+  rng(){return this.add||this.c},
+  addStart(){const g=gapsOf(this.c);if(!g.length)return;const[a,b]=g.reduce((m,x)=>x[1]-x[0]>m[1]-m[0]?x:m);const v=$("#trVideo");v.pause();this.stopAt=null;this.cutA=null;$("#trCut").textContent="✂ להוציא קטע";
+    this.add={in:a,out:b};$("#trim").classList.add("adding");v.currentTime=a;this.draw()},
+  addEnd(ok){const n=this.add;if(!n)return;const v=$("#trVideo");v.pause();this.stopAt=null;this.add=null;$("#trim").classList.remove("adding");
+    if(ok){addPart(this.c,n.in,n.out);saveAll();toast("הקטע נוסף לתשובה")}v.currentTime=this.c.in||0;this.draw();this.takes()},
   async open(gid,qid,fresh,ti){this.g=P.groups.find(x=>x.id===gid);this.q=P.qs.find(x=>x.id===qid);const A=this.g&&this.g.clips[qid];if(!A)return;const T=takesOf(A);
-    this.ti=clamp(ti||0,0,T.length-1);this.c=T[this.ti];this.cutA=null;
+    this.ti=clamp(ti||0,0,T.length-1);this.c=T[this.ti];this.cutA=null;this.add=null;$("#trim").classList.remove("adding");
     const qi=P.qs.indexOf(this.q);$("#trTitle").textContent=`✂ ${this.g.name} · שאלה ${qi+1}: ${this.q.text}`;$("#trim").hidden=false;document.body.classList.add("noscroll");
     this.takes();const v=$("#trVideo");v.pause();v.muted=false;const u=await clipURL(this.c.id);v.src=u;await meta(v);this.dur=this.c.dur||(isFinite(v.duration)?v.duration:0);
     if(isFinite(v.duration)&&v.duration>0&&Math.abs(v.duration-this.dur)>.3){this.dur=v.duration;this.c.dur=v.duration;if(this.c.out>v.duration)this.c.out=v.duration}
     await seek(v,this.c.in||0);this.draw();this.film();if(fresh)toast(this.ti?`טייק ${this.ti+1}: מסמנים התחלה וסוף`:"מנגנים, ולוחצים \"התחלה כאן\" ו\"סוף כאן\"",3500)},
   /* the takes of this answer: they play one after another, in this order */
   takes(){const A=this.g.clips[this.q.id],T=takesOf(A),el=$("#trTakes");
-    el.innerHTML=T.length>1?T.map((t,i)=>`<button class="btn ${i===this.ti?"sun":""}" data-take="${i}">טייק ${i+1}<small>${mmss(takeLen(t))}</small></button>`).join("")
+    el.innerHTML=(gapsOf(this.c).length?`<button class="btn mint" data-take="part">＋ עוד קטע מהסרטון</button>`:"")+(T.length>1?T.map((t,i)=>`<button class="btn ${i===this.ti?"sun":""}" data-take="${i}">טייק ${i+1}<small>${mmss(takeLen(t))}</small></button>`).join("")
       +`<button class="btn mint" data-take="add">＋ טייק</button><button class="link" data-take="del">מחיקת טייק ${this.ti+1}</button>`
-      :`<button class="btn mint" data-take="add">＋ עוד טייק מהגלריה</button>`},
+      :`<button class="btn mint" data-take="add">＋ עוד טייק מהגלריה</button>`)},
   delTake(){const A=this.g.clips[this.q.id],T=takesOf(A),i=this.ti;if(T.length<2)return;
     ask(`למחוק את טייק ${i+1}?`,"הטייק יימחק מהמכשיר. שאר הטייקים נשארים.","מחיקה",()=>{const gone=T[i];
       if(i===0){const[m,...r]=A.more;m.more=r;this.g.clips[this.q.id]=m;delete A.more}else A.more.splice(i-1,1);
@@ -1109,33 +1125,34 @@ const Trim={g:null,q:null,c:null,ti:0,cutA:null,dur:0,drag:null,stopAt:null,
     const v=mkVid();v.src=await clipURL(c.id);await meta(v);const cv=document.createElement("canvas");cv.width=160;cv.height=90;const x=cv.getContext("2d");let h="";
     for(let i=0;i<N;i++){if($("#trim").hidden||this.c!==c)return;await seek(v,(i+.5)*this.dur/N);x.fillStyle="#000";x.fillRect(0,0,160,90);if(v.videoWidth)fitDraw(x,v,v.videoWidth,v.videoHeight,0,0,160,90);const im=`<img src="${cv.toDataURL("image/jpeg",.6)}" alt="">`;h+=im;f.insertAdjacentHTML("beforeend",im)}
     v.removeAttribute("src");this.cache={k:key,h}},
-  set(which,t){const c=this.c,min=.5;t=clamp(t,0,this.dur);if(which==="in")c.in=Math.min(t,(c.out??this.dur)-min);else c.out=Math.max(t,(c.in||0)+min);saveSoon();this.draw();clearTimeout(this.tkT);this.tkT=setTimeout(()=>this.takes(),300)},
-  draw(){const c=this.c,D=this.dur||1,a=(c.in||0)/D*100,b=(c.out??D)/D*100,v=$("#trVideo");
+  set(which,t){const c=this.rng(),min=.5;t=clamp(t,0,this.dur);if(which==="in")c.in=Math.min(t,(c.out??this.dur)-min);else c.out=Math.max(t,(c.in||0)+min);if(this.add){this.draw();return}saveSoon();this.draw();clearTimeout(this.tkT);this.tkT=setTimeout(()=>this.takes(),300)},
+  draw(){const c=this.rng(),D=this.dur||1,a=(c.in||0)/D*100,b=(c.out??D)/D*100,v=$("#trVideo");
     $("#hIn").style.left=a+"%";$("#hOut").style.left=b+"%";$("#shL").style.cssText=`left:0;width:${a}%`;$("#shR").style.cssText=`left:${b}%;right:0`;$("#sel").style.cssText=`left:${a}%;width:${b-a}%`;
     $("#ph").style.left=clamp(v.currentTime/D*100,0,100)+"%";
-    $("#trIn").textContent="התחלה "+fmtT(c.in||0);$("#trOut").textContent="סוף "+fmtT(c.out??D);$("#trLen").textContent="אורך "+fmtT(takeLen(c));
-    const ck=JSON.stringify([c.cuts||[],this.cutA,D]);if(this.ck!==ck){this.ck=ck;$("#cuts").innerHTML=(c.cuts||[]).map(([x,y],i)=>`<div class="cut" style="left:${x/D*100}%;width:${(y-x)/D*100}%"><button data-uncut="${i}" aria-label="להחזיר את הקטע">✕</button></div>`).join("")
+    $("#trIn").textContent="התחלה "+fmtT(c.in||0);$("#trOut").textContent="סוף "+fmtT(c.out??D);$("#trLen").textContent=this.add?"הקטע הנוסף "+fmtT(c.out-c.in):"אורך "+fmtT(takeLen(c));
+    const ck=JSON.stringify([c.cuts||[],this.cutA,D,!!this.add]);if(this.ck!==ck){this.ck=ck;$("#cuts").innerHTML=this.add?keptOf(this.c).map(([x,y])=>`<div class="inans" style="left:${x/D*100}%;width:${(y-x)/D*100}%">✓</div>`).join(""):(c.cuts||[]).map(([x,y],i)=>`<div class="cut" style="left:${x/D*100}%;width:${(y-x)/D*100}%"><button data-uncut="${i}" aria-label="להחזיר את הקטע">✕</button></div>`).join("")
       +(this.cutA!=null?`<div class="cutA" style="left:${this.cutA/D*100}%"></div>`:"")}},
-  play(){const v=$("#trVideo");if(!v.paused){v.pause();return}const c=this.c;let st=v.currentTime;if(st<(c.in||0)||st>=(c.out??this.dur)-.15)st=c.in||0;v.currentTime=st;this.stopAt=c.out;v.play().catch(()=>{})},
-  close(){const v=$("#trVideo");v.pause();this.cutA=null;$("#trCut").textContent="✂ להוציא קטע";v.removeAttribute("src");v.load();$("#trim").hidden=true;document.body.classList.remove("noscroll");saveAll();if(view==="group"&&GID)renderGroup(GID);else if(this.g){renderGroup(this.g.id)}}
+  play(){const v=$("#trVideo");if(!v.paused){v.pause();return}const c=this.rng();let st=v.currentTime;if(st<(c.in||0)||st>=(c.out??this.dur)-.15)st=c.in||0;v.currentTime=st;this.stopAt=c.out;v.play().catch(()=>{})},
+  close(){const v=$("#trVideo");v.pause();this.cutA=null;this.add=null;$("#trim").classList.remove("adding");$("#trCut").textContent="✂ להוציא קטע";v.removeAttribute("src");v.load();$("#trim").hidden=true;document.body.classList.remove("noscroll");saveAll();if(view==="group"&&GID)renderGroup(GID);else if(this.g){renderGroup(this.g.id)}}
 };
-(()=>{const v=$("#trVideo");let raf=0;const loop=()=>{if(!$("#trim").hidden){Trim.draw();if(!v.paused&&Trim.cutA==null){const t=v.currentTime;for(const[x,y]of(Trim.c.cuts||[]))if(t>=x&&t<y-.05){v.currentTime=y;break}}
+(()=>{const v=$("#trVideo");let raf=0;const loop=()=>{if(!$("#trim").hidden){Trim.draw();if(!v.paused&&Trim.cutA==null&&!Trim.add){const t=v.currentTime;for(const[x,y]of(Trim.c.cuts||[]))if(t>=x&&t<y-.05){v.currentTime=y;break}}
     if(!v.paused&&Trim.stopAt!=null&&v.currentTime>=Trim.stopAt){v.pause();Trim.stopAt=null}}raf=requestAnimationFrame(loop)};
   v.addEventListener("play",()=>{$("#trPlay").textContent="❚❚ עצירה";cancelAnimationFrame(raf);loop()});v.addEventListener("pause",()=>{$("#trPlay").textContent="▶ ניגון";cancelAnimationFrame(raf);Trim.draw()});
   const strip=$("#strip");const tAt=e=>{const r=strip.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width,0,1)*Trim.dur};let lastSeek=0;
-  strip.addEventListener("pointerdown",e=>{const ub=e.target.closest("[data-uncut]");if(ub){e.stopPropagation();Trim.uncut(+ub.dataset.uncut);return}const r=strip.getBoundingClientRect(),c=Trim.c,D=Trim.dur||1,px=e.clientX-r.left,xi=(c.in||0)/D*r.width,xo=(c.out??D)/D*r.width;
+  strip.addEventListener("pointerdown",e=>{const ub=e.target.closest("[data-uncut]");if(ub){e.stopPropagation();Trim.uncut(+ub.dataset.uncut);return}const r=strip.getBoundingClientRect(),c=Trim.rng(),D=Trim.dur||1,px=e.clientX-r.left,xi=(c.in||0)/D*r.width,xo=(c.out??D)/D*r.width;
     let w="ph";if(Math.abs(px-xi)<34&&Math.abs(px-xi)<=Math.abs(px-xo))w="in";else if(Math.abs(px-xo)<34)w="out";Trim.drag=w;strip.setPointerCapture(e.pointerId);v.pause();move(e)});
-  const move=e=>{if(!Trim.drag)return;const t=tAt(e);if(Trim.drag!=="ph")Trim.set(Trim.drag,t);const now=performance.now();if(now-lastSeek>60&&!v.seeking){lastSeek=now;v.currentTime=Trim.drag==="in"?Trim.c.in:Trim.drag==="out"?Trim.c.out:t}Trim.draw()};
+  const move=e=>{if(!Trim.drag)return;const t=tAt(e);if(Trim.drag!=="ph")Trim.set(Trim.drag,t);const now=performance.now();if(now-lastSeek>60&&!v.seeking){lastSeek=now;v.currentTime=Trim.drag==="in"?Trim.rng().in:Trim.drag==="out"?Trim.rng().out:t}Trim.draw()};
   strip.addEventListener("pointermove",move);const up=()=>{Trim.drag=null};strip.addEventListener("pointerup",up);strip.addEventListener("pointercancel",up);
   $("#trSetIn").onclick=()=>{Trim.set("in",v.currentTime);toast("ההתחלה סומנה")};
   $("#trSetOut").onclick=()=>{Trim.set("out",v.currentTime);v.pause();toast("הסוף סומן")};
   $("#trPlay").onclick=()=>Trim.play();$("#trTap").onclick=()=>Trim.play();
   $("#trReset").onclick=()=>{Trim.c.in=0;Trim.c.out=Trim.dur;Trim.c.cuts=[];Trim.cutA=null;$("#trCut").textContent="✂ להוציא קטע";saveSoon();Trim.draw();Trim.takes()};
-  $("#trCut").onclick=()=>Trim.cut();
+  $("#trCut").onclick=()=>Trim.cut();$("#trAddOk").onclick=()=>Trim.addEnd(true);$("#trAddNo").onclick=()=>Trim.addEnd(false);
   $("#trTakes").onclick=e=>{const b=e.target.closest("[data-take]");if(!b)return;const k=b.dataset.take;v.pause();
     if(k==="add"){PICK={gid:Trim.g.id,qid:Trim.q.id,add:true,fromTrim:true};const f=$("#file");f.value="";f.click();return}
+    if(k==="part"){Trim.addStart();return}
     if(k==="del"){Trim.delTake();return}if(+k!==Trim.ti){saveAll();Trim.open(Trim.g.id,Trim.q.id,false,+k)}};
-  document.querySelectorAll("[data-nud]").forEach(b=>b.onclick=()=>{const[w,d]=b.dataset.nud.split(",");const t=(w==="in"?Trim.c.in||0:Trim.c.out??Trim.dur)+ +d;Trim.set(w,t);v.pause();v.currentTime=w==="in"?Trim.c.in:Math.max(0,Trim.c.out-.05)});
+  document.querySelectorAll("[data-nud]").forEach(b=>b.onclick=()=>{const[w,d]=b.dataset.nud.split(",");const t=(w==="in"?Trim.rng().in||0:Trim.rng().out??Trim.dur)+ +d;Trim.set(w,t);v.pause();v.currentTime=w==="in"?Trim.rng().in:Math.max(0,Trim.rng().out-.05)});
   $("#trDone").onclick=()=>Trim.close()})();
 
 /* ============ PLAY & EXPORT ============ */
