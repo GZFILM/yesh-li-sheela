@@ -6,6 +6,17 @@
 <title>יש לי שאלה</title>
 <meta name="description" content="מצלמים ראיונות של ילדים בסדנה, שאלה אחרי שאלה, ויוצאים עם סרט ערוך: כל התשובות של כל הקבוצות לכל שאלה.">
 <meta name="theme-color" content="#fff3dd">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="G.Z aLAB">
+<meta property="og:title" content="יש לי שאלה!">
+<meta property="og:description" content="מצלמים ילדים עונים על שאלות בסדנה, והסרט נערך לבד: כל התשובות של כל הקבוצות לכל שאלה.">
+<meta property="og:url" content="https://gzfilm.github.io/yesh-li-sheela/">
+<meta property="og:image" content="https://gzfilm.github.io/yesh-li-sheela/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="יש לי שאלה! מצלמים ילדים עונים על שאלות, והסרט נערך לבד">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png?i=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?i=2">
@@ -20,6 +31,7 @@
 :root{--cream:#fff3dd;--paper:#fffaf1;--ink:#1d1a4d;--ink2:#4d4978;--faint:#8f8bb0;--coral:#ff5b3a;--sun:#ffc23d;--mint:#3ccfb0;--pink:#ff8fb6;--sky:#5b8cff;--rec:#ff2d3a;
   --f:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sh:4px 4px 0 var(--ink)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior-y:none}
 html,body{margin:0;overflow-x:hidden;overflow-x:clip;max-width:100%;background:var(--cream);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.45}
 body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none;background-image:radial-gradient(rgba(29,26,77,.075) 1.5px,transparent 1.7px);background-size:24px 24px}
 body.noscroll{overflow:hidden}
@@ -320,6 +332,8 @@ button.athumb{padding:0;cursor:pointer;color:var(--ink);font-family:inherit}.ath
 .orow .on{flex:1;min-width:0;font-weight:700;font-size:14px;line-height:1.2}
 .orow .on .part{display:inline-block;margin-inline-start:4px;padding:0 7px;border-radius:8px;background:var(--c,var(--sun));border:2px solid var(--ink);font-size:12px;font-weight:800}
 .orow .on small{display:block;color:var(--ink2);font-weight:500}
+.orow .ed{width:40px;height:40px;border-radius:10px;flex:none;border:2px solid var(--ink);background:var(--sun);font-size:17px;font-weight:900}
+.orow img.dbl{cursor:pointer}
 .orow .star{width:40px;height:40px;border-radius:10px;font-size:20px;flex:none;color:#c9c2ad}
 .orow:last-of-type .star{color:var(--sun);text-shadow:0 0 0 var(--ink)}
 .tg{display:flex;align-items:center;gap:12px;padding:10px 0;font-weight:700}
@@ -1108,7 +1122,7 @@ $("#file").onchange=async e=>{const f=e.target.files&&e.target.files[0];const pk
 
 /* ============ TRIM ============
    Watch the answer, tap "התחלה כאן" when the kids start and "סוף כאן" when they finish. Or drag the yellow handles. */
-const Trim={g:null,q:null,c:null,ti:0,cutA:null,dur:0,drag:null,stopAt:null,add:null,
+const Trim={back:null,g:null,q:null,c:null,ti:0,cutA:null,dur:0,drag:null,stopAt:null,add:null,
   /* the range the yellow handles hold: the answer itself, or the new part being added */
   rng(){return this.add||this.c},
   addStart(){const g=gapsOf(this.c);if(!g.length)return;const[a,b]=g.reduce((m,x)=>x[1]-x[0]>m[1]-m[0]?x:m);const v=$("#trVideo");v.pause();this.stopAt=null;this.cutA=null;$("#trCut").textContent="✂ להוציא קטע";
@@ -1149,7 +1163,7 @@ const Trim={g:null,q:null,c:null,ti:0,cutA:null,dur:0,drag:null,stopAt:null,add:
     const ck=JSON.stringify([c.cuts||[],this.cutA,D,!!this.add]);if(this.ck!==ck){this.ck=ck;$("#cuts").innerHTML=this.add?keptOf(this.c).map(([x,y])=>`<div class="inans" style="left:${x/D*100}%;width:${(y-x)/D*100}%">✓</div>`).join(""):(c.cuts||[]).map(([x,y],i)=>`<div class="cut" style="left:${x/D*100}%;width:${(y-x)/D*100}%"><button data-uncut="${i}" aria-label="להחזיר את הקטע">✕</button></div>`).join("")
       +(this.cutA!=null?`<div class="cutA" style="left:${this.cutA/D*100}%"></div>`:"")}},
   play(){const v=$("#trVideo");if(!v.paused){v.pause();return}const c=this.rng();let st=v.currentTime;if(st<(c.in||0)||st>=(c.out??this.dur)-.15)st=c.in||0;v.currentTime=st;this.stopAt=c.out;v.play().catch(()=>{})},
-  close(){const v=$("#trVideo");v.pause();this.cutA=null;this.add=null;$("#trim").classList.remove("adding");$("#trCut").textContent="✂ להוציא קטע";v.removeAttribute("src");v.load();$("#trim").hidden=true;document.body.classList.remove("noscroll");saveAll();if(view==="group"&&GID)renderGroup(GID);else if(this.g){renderGroup(this.g.id)}}
+  close(){const v=$("#trVideo");v.pause();this.cutA=null;this.add=null;$("#trim").classList.remove("adding");$("#trCut").textContent="✂ להוציא קטע";v.removeAttribute("src");v.load();$("#trim").hidden=true;document.body.classList.remove("noscroll");saveAll();if(this.back==="play"){this.back=null;$("#play").hidden=false;document.body.classList.add("noscroll");renderPanel();still();return}if(view==="group"&&GID)renderGroup(GID);else if(this.g){renderGroup(this.g.id)}}
 };
 (()=>{const v=$("#trVideo");let raf=0;const loop=()=>{if(!$("#trim").hidden){Trim.draw();if(!v.paused&&Trim.cutA==null&&!Trim.add){const t=v.currentTime;for(const[x,y]of(Trim.c.cuts||[]))if(t>=x&&t<y-.05){v.currentTime=y;break}}
     if(!v.paused&&Trim.stopAt!=null&&v.currentTime>=Trim.stopAt){v.pause();Trim.stopAt=null}}raf=requestAnimationFrame(loop)};
@@ -1229,7 +1243,7 @@ function renderPanel(){const qsW=P.qs.map((q,i)=>({q,i,o:orderFor(q)})).filter(x
   <h3>סדר התשובות בכל שאלה</h3><div class="seg"><button data-om="filmed" class="${P.omode==="filmed"?"on":""}">כמו שצולם</button><button data-om="shuffle" class="${P.omode==="shuffle"?"on":""}">ערבוב</button><button data-om="mine" class="${P.omode==="mine"?"on":""}">הסדר שלי</button></div>
   <p class="small muted" style="margin:6px 0 0">גוררים ב-⠿ כדי לשנות סדר. ★ שולח את התשובה הכי טובה לסוף השאלה.${P.omode==="shuffle"?` <button class="link" data-act="reshuffle">ערבוב מחדש</button>`:""}</p>
   ${qsW.map(({q,i,o})=>`<div class="oq" data-oq="${q.id}" style="--c:${qcol(i)}"><div class="oh"><button class="qedit" data-act="qedit" data-q="${q.id}" title="עריכת השאלה"><i>${i+1}</i><span>${esc(q.text)}</span></button></div>${o.map(gid=>{const U=unitInfo(q,gid);if(!U)return"";const{g,c,p,i:pi,n}=U;
-    return`<div class="orow" data-gid="${gid}"><span class="hd" aria-label="גרירה">⠿</span>${c.thumb?`<img src="${c.thumb}" alt="">`:`<span class="noimg"></span>`}<span class="on">${esc(g.name)}${n>1?` <b class="part">חלק ${pi+1} מתוך ${n}</b>`:""}<small>${esc(joinNames(g.kids))} ${n>1?mmss(p.b-p.a):mmss(ansLen(c))}</small></span><button class="star" data-act="fav" data-q="${q.id}" data-g="${gid}" aria-label="לסוף">★</button></div>`}).join("")}</div>`).join("")}
+    return`<div class="orow" data-gid="${gid}"><span class="hd" aria-label="גרירה">⠿</span>${c.thumb?`<img class="dbl" src="${c.thumb}" alt="" data-ed="${gid}" data-q="${q.id}">`:`<span class="noimg"></span>`}<span class="on">${esc(g.name)}${n>1?` <b class="part">חלק ${pi+1} מתוך ${n}</b>`:""}<small>${esc(joinNames(g.kids))} ${n>1?mmss(p.b-p.a):mmss(ansLen(c))}</small></span><button class="ed" data-ed="${gid}" data-q="${q.id}" aria-label="חיתוך" title="חיתוך">✂</button><button class="star" data-act="fav" data-q="${q.id}" data-g="${gid}" aria-label="לסוף">★</button></div>`}).join("")}</div>`).join("")}
   <h3>על המסך</h3>
   <div class="tg" style="padding-bottom:4px"><span>כתובית בתחתית התשובה</span></div><div class="seg"><button data-cap="kids" class="${capMode()==="kids"?"on":""}">שמות הילדים</button><button data-cap="group" class="${capMode()==="group"?"on":""}">שם הקבוצה</button><button data-cap="none" class="${capMode()==="none"?"on":""}">בלי כתובית</button></div>
   <p class="small muted" style="margin:6px 0 4px">${capMode()==="kids"?"קבוצה בלי שמות: בלי כתובית בכלל.":capMode()==="group"?"רק \"קבוצה 1\", \"קבוצה 2\"…":"בלי שמות ובלי מסגרת על התשובות."}</p>
@@ -1245,6 +1259,12 @@ function renderPanel(){const qsW=P.qs.map((q,i)=>({q,i,o:orderFor(q)})).filter(x
   const T=totalOf(buildSegs(P,SCOPE));{const z=SIZES[P.q||"sd"]||SIZES.sd;$("#expInfo").textContent=`MP4 · ${mmss(T)} דק׳ · בערך ${Math.max(1,Math.round((z.bps+z.abps)*T/8/1048576))}MB · הייצוא לוקח בערך את אותו זמן`}
   $("#scope").onchange=e=>{SCOPE=e.target.value;Player.stop();PPOS=0;still();renderPanel()};
   $("#exportBtn").onclick=doExport}
+/* back to cutting one answer from the film page: the ✂ button, or a double tap on its picture (Gal, 17/12) */
+function editFromPlay(qid,u){const q=P.qs.find(x=>x.id===qid),U=q&&unitInfo(q,u);if(!U)return;Player.stop();PLAYING=false;++PTOK;$("#pPlay").textContent="▶ ניגון";
+  $("#play").hidden=true;Trim.back="play";Trim.open(U.g.id,qid,false,takesOf(U.c).indexOf(U.p.tk)).then(()=>{if(U.n>1)$("#trVideo").currentTime=U.p.a})}
+let lastTap={el:null,t:0};
+$("#ppanel").addEventListener("click",e=>{const im=e.target.closest("img.dbl");if(im){const now=Date.now();if(lastTap.el===im&&now-lastTap.t<450){lastTap={el:null,t:0};editFromPlay(im.dataset.q,im.dataset.ed)}else{lastTap={el:im,t:now};toast("נגיעה כפולה פותחת את החיתוך",1500)}return}
+  const eb=e.target.closest("button.ed");if(eb){editFromPlay(eb.dataset.q,eb.dataset.ed);return}});
 $("#ppanel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.om){P.omode=b.dataset.om;if(P.omode==="shuffle")shuffleAll();else if(P.omode==="mine")P.qs.forEach(q=>{P.order[q.id]=orderFor(q)});saveAll();Player.stop();renderPanel();still();return}
   if(b.dataset.act==="reshuffle"){shuffleAll();saveAll();renderPanel();return}
@@ -1351,8 +1371,9 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){menu(false);if(!$("#sheet").
 const SHARE_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f7bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px" aria-label="כפתור השיתוף"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
 /* the picture is saved on the device the day the icon is added; an iPad or iPhone never swaps it, only a new icon shows the new one (with its own empty storage) */
 function oldIconHTML(){const ios=IS_IOS,st=ios?["מעתיקים את הקישור בכפתור למטה, ופותחים אותו ב-<b>Safari</b>.","ב-Safari מרעננים את הדף (החץ העגול ליד הכתובת).","כפתור השיתוף "+SHARE_ICON+", <b>\"הוסף למסך הבית\"</b>, <b>\"הוסף\"</b>. האייקון החדש מופיע ליד הישן."]
-    :["פותחים את הקישור ב-<b>Chrome</b> ומרעננים את הדף.","אם Chrome מציע לעדכן את האייקון, מאשרים. זה יכול לקחת כמה ימים."];
-  return`<details class="oldic"><summary>יש לכם אייקון ישן? ככה מחליפים</summary><ol class="steps">${st.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join("")}</ol><p class="small"><b>לא מוחקים את האייקון הישן לפני ששמרתם את הסרטים.</b> ${ios?"הסדנאות שמורות בתוך האייקון הישן, והחדש מתחיל ריק.":"מחיקה יכולה למחוק גם את הסדנאות."}</p><button class="btn wide" id="cpUrl">העתקת הקישור</button></details>`}
+    :IS_ANDROID?["לוחצים לחיצה ארוכה על האייקון הישן, ובוחרים <b>\"הסרה\"</b> או <b>\"הסרת התקנה\"</b>. הסדנאות נשמרות ב-Chrome, לא באייקון.","פותחים את הקישור ב-<b>Chrome</b> ומרעננים את הדף.","שלוש הנקודות ⋮, ואז <b>\"התקנת האפליקציה\"</b>. האייקון החדש מופיע במסך הבית."]
+    :["פותחים את האפליקציה מהאייקון הישן. למעלה, שלוש הנקודות ⋮, ואז <b>\"הסרה\"</b>. <b>לא מסמנים</b> \"מחיקת נתונים גם מ-Chrome\".","פותחים את הקישור ב-<b>Chrome</b> ומרעננים את הדף.","בשורת הכתובת, הסמל של ההתקנה, ואז <b>\"התקנה\"</b>."];
+  return`<details class="oldic"><summary>יש לכם אייקון ישן? ככה מחליפים</summary><ol class="steps">${st.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join("")}</ol><p class="small">${ios?"<b>לא מוחקים את האייקון הישן לפני ששמרתם את הסרטים.</b> הסדנאות שמורות בתוך האייקון הישן, והחדש מתחיל ריק.":"Chrome לא מחליף אייקון שכבר הותקן, או מחליף רק אחרי כמה ימים. לכן מסירים ומתקינים מחדש. <b>לפני ההסרה, ליתר ביטחון, מייצאים את הסרטים.</b>"}</p><button class="btn wide" id="cpUrl">העתקת הקישור</button></details>`}
 function installSheet(){const here=isInstalled(),other=[`פותחים את הקישור במכשיר השני:<br><b dir="ltr">${esc(APP_URL.replace(/^https?:\/\//,""))}</b>`,"<b>אייפד ואייפון:</b> ב-Safari, כפתור השיתוף "+SHARE_ICON+", ואז \"הוסף למסך הבית\".","<b>אנדרואיד:</b> ב-Chrome, שלוש הנקודות ⋮, ואז \"התקנת האפליקציה\"."];
   const steps=here?other:IS_IOS&&!IOS_SAFARI?["פותחים את הקישור ב-<b>Safari</b> (המצפן הכחול).","לוחצים על כפתור השיתוף "+SHARE_ICON+".","בוחרים <b>\"הוסף למסך הבית\"</b>, ואז <b>\"הוסף\"</b>."]
     :IS_IOS?["לוחצים על כפתור השיתוף "+SHARE_ICON+". באייפד הוא למעלה, ליד הכתובת.","בוחרים <b>\"הוסף למסך הבית\"</b>.","לוחצים <b>\"הוסף\"</b>. האייקון מופיע ליד שאר האפליקציות."]
@@ -1441,15 +1462,19 @@ $("#brandBtn").onclick=()=>{closeAllLayers();go(renderHome)};
 
 /* ---- back where we stopped ---- */
 const SPOT="ylsh.spot";
-function rememberSpot(){try{localStorage.setItem(SPOT,JSON.stringify({v:view,pid:P?P.pid:null,gid:GID,play:!$("#play").hidden}))}catch(e){}}
+let SPOT_OK=false;/* nothing is saved before the old spot is back, or a close while loading would wipe it */
+function rememberSpot(){if(!SPOT_OK)return;try{localStorage.setItem(SPOT,JSON.stringify({v:view,pid:P?P.pid:null,gid:GID,play:!$("#play").hidden||Trim.back==="play",y:Math.round(scrollY)}))}catch(e){}}
+let spotT=0;addEventListener("scroll",()=>{clearTimeout(spotT);spotT=setTimeout(rememberSpot,400)},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)rememberSpot()});addEventListener("pagehide",rememberSpot);
 function restoreSpot(){let sp=null;try{sp=JSON.parse(localStorage.getItem(SPOT)||"null")}catch(e){}
-  if(!sp||!sp.pid||!PR[sp.pid]){renderHome();return}P=PR[sp.pid];
+  if(!sp||!sp.pid||!PR[sp.pid]||sp.v==="home"){renderHome();SPOT_OK=true;return}P=PR[sp.pid];hideSplash(true);
   if(sp.v==="group"&&sp.gid&&P.groups.some(g=>g.id===sp.gid))renderGroup(sp.gid);else if(sp.v==="setup")renderSetup();else renderBoard();
-  if(sp.play&&answers(P))openPlay()}
+  if(sp.y)requestAnimationFrame(()=>scrollTo(0,sp.y));
+  SPOT_OK=true;if(sp.play&&answers(P))openPlay()}
 
 /* ============ START ============ */
-function hideSplash(){const s=$("#splash");if(s.classList.contains("out"))return;s.classList.add("out");setTimeout(()=>s.hidden=true,550)}
+/* back in the middle of work: no splash (now) */
+function hideSplash(now){const s=$("#splash");if(now===true){s.classList.add("out");s.hidden=true;return}if(s.classList.contains("out"))return;s.classList.add("out");setTimeout(()=>s.hidden=true,550)}
 $("#splash").onclick=hideSplash;setTimeout(hideSplash,2600);
 (async()=>{for(const k in PR){const p=PR[k];if(!p||!p.qs){delete PR[k];continue}for(const g of p.groups)for(const qid in g.clips){const c=g.clips[qid],ok=[];for(const t of takesOf(c))if(await IDB.has(t.id).catch(()=>true))ok.push(t);
     if(!ok.length){delete g.clips[qid];continue}if(ok.length!==takesOf(c).length){const[m,...r]=ok;m.more=r;g.clips[qid]=m}}}saveAll();restoreSpot()})();
