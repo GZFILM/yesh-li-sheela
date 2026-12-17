@@ -318,6 +318,7 @@ button.athumb{padding:0;cursor:pointer;color:var(--ink);font-family:inherit}.ath
 .orow .hd{width:40px;height:40px;display:grid;place-items:center;font-size:20px;color:var(--ink2);touch-action:none;cursor:grab;flex:none}
 .orow img,.orow .noimg{width:64px;height:36px;border-radius:7px;border:2px solid var(--ink);object-fit:cover;flex:none;background:#ddd}
 .orow .on{flex:1;min-width:0;font-weight:700;font-size:14px;line-height:1.2}
+.orow .on .part{display:inline-block;margin-inline-start:4px;padding:0 7px;border-radius:8px;background:var(--c,var(--sun));border:2px solid var(--ink);font-size:12px;font-weight:800}
 .orow .on small{display:block;color:var(--ink2);font-weight:500}
 .orow .star{width:40px;height:40px;border-radius:10px;font-size:20px;flex:none;color:#c9c2ad}
 .orow:last-of-type .star{color:var(--sun);text-shadow:0 0 0 var(--ink)}
@@ -631,19 +632,34 @@ async function tidyMp4(blob,cover){
 /* ============ THE EDIT ============
    opening → for each question: question card, then every group's answer (trimmed) → end card. */
 function answersOf(q){return P.groups.filter(g=>g.clips[q.id])}
-function orderFor(q){const have=answersOf(q).map(g=>g.id);if(P.omode==="filmed")return have;
-  const o=(P.order[q.id]||[]).filter(id=>have.includes(id));have.forEach(id=>{if(!o.includes(id))o.push(id)});return o}
+/* every piece that stays in an answer (all takes, all parts) is its own item in the order:
+   "gid" when the answer is one piece, "gid:0", "gid:1"… when it has several (Gal, 17/12) */
+function piecesOf(c){const P_=[];takesOf(c).forEach(tk=>{let k=keptOf(tk);if(!k.length)k=[[tk.in||0,tk.out??tk.dur]];k.forEach(([a,b])=>P_.push({tk,a,b}))});return P_}
+function unitsOf(q){const U=[];answersOf(q).forEach(g=>{const n=piecesOf(g.clips[q.id]).length;if(n<2)U.push(g.id);else for(let i=0;i<n;i++)U.push(g.id+":"+i)});return U}
+const gOfU=u=>u.split(":")[0];
+function unitInfo(q,u){const g=P.groups.find(x=>x.id===gOfU(u)),c=g&&g.clips[q.id];if(!c)return null;const ps=piecesOf(c),i=u.includes(":")?+u.split(":")[1]:0;return ps[i]?{g,c,p:ps[i],i,n:ps.length}:null}
+function orderFor(q){const have=unitsOf(q);if(P.omode==="filmed")return have;
+  /* a saved item that no longer exists (the answer got more or fewer parts) is replaced, in its place, by that group's pieces */
+  const o=[];for(const id of(P.order[q.id]||[])){if(have.includes(id)){if(!o.includes(id))o.push(id);continue}
+    have.filter(u=>gOfU(u)===gOfU(id)&&!o.includes(u)&&!(P.order[q.id]||[]).includes(u)).forEach(u=>o.push(u))}
+  have.forEach((id,k)=>{if(o.includes(id))return;const prev=have.slice(0,k).reverse().find(u=>gOfU(u)===gOfU(id)&&o.includes(u));if(prev)o.splice(o.indexOf(prev)+1,0,id);else o.push(id)});return o}
 function shuffled(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}
   if(b.length>1&&b.every((x,i)=>x===a[i]))b.push(b.shift());return b}
-function shuffleAll(){P.qs.forEach(q=>{P.order[q.id]=shuffled(answersOf(q).map(g=>g.id))})}
+/* shuffled, the parts of one group still in their own order (part 1 before part 2),
+   and spread out: of 60 tries, the one where the fewest parts of the same group touch (Gal: more jumps) */
+function shuffleAll(){P.qs.forEach(q=>{const have=unitsOf(q);let best=null,bs=1e9;
+  for(let k=0;k<60&&bs>0;k++){const s=shuffled(have),left={};have.forEach(u=>(left[gOfU(u)]=left[gOfU(u)]||[]).push(u));const o=s.map(u=>left[gOfU(u)].shift());
+    const sc=o.reduce((n,u,i)=>n+(i&&gOfU(o[i-1])===gOfU(u)?1:0),0);if(sc<bs){bs=sc;best=o}}
+  P.order[q.id]=best})}
 function buildSegs(p,scope){const S=[];let t=0;const add=s=>{s.t0=t;S.push(s);t+=s.d};
   const full=scope==null||scope==="all";
   if(full)add({k:"open",d:OPEN_D});
   p.qs.forEach((q,qi)=>{if(!full&&q.id!==scope)return;const ord=orderFor(q);if(!ord.length)return;
     add({k:"q",q,qi,d:Q_D});
-    ord.forEach(gid=>{const g=p.groups.find(x=>x.id===gid),c=g&&g.clips[q.id];if(!c)return;const D=ansLen(c);let off=0;
-      takesOf(c).forEach(tk=>{let k=keptOf(tk);if(!k.length)k=[[tk.in||0,tk.out??tk.dur]];
-        k.forEach(([a,b])=>{add({k:"a",q,qi,g,c:{...tk,in:a,out:b},d:b-a,aoff:off,ad:D});off+=b-a})})})});
+    /* pieces of one group that follow each other share one name caption, running on; apart, each gets its own */
+    const it=ord.map(u=>unitInfo(q,u)).filter(Boolean);
+    for(let i=0;i<it.length;){let j=i;while(j<it.length&&it[j].g===it[i].g)j++;const run=it.slice(i,j),D=run.reduce((n,x)=>n+x.p.b-x.p.a,0);let off=0;
+      run.forEach(({g,p:{tk,a,b}})=>{add({k:"a",q,qi,g,c:{...tk,in:a,out:b},d:b-a,aoff:off,ad:D});off+=b-a});i=j}});
   if(full&&S.length>1)add({k:"end",d:END_D});
   return S}
 const totalOf=S=>S.length?S[S.length-1].t0+S[S.length-1].d:0;
@@ -1212,8 +1228,8 @@ function renderPanel(){const qsW=P.qs.map((q,i)=>({q,i,o:orderFor(q)})).filter(x
     <option value="all">כל הסרט: פתיחה, כל השאלות, סיום</option>${qsW.map(x=>`<option value="${x.q.id}" ${SCOPE===x.q.id?"selected":""}>רק שאלה ${x.i+1}: ${esc(x.q.text.slice(0,34))}${x.q.text.length>34?"…":""}</option>`).join("")}</select>
   <h3>סדר התשובות בכל שאלה</h3><div class="seg"><button data-om="filmed" class="${P.omode==="filmed"?"on":""}">כמו שצולם</button><button data-om="shuffle" class="${P.omode==="shuffle"?"on":""}">ערבוב</button><button data-om="mine" class="${P.omode==="mine"?"on":""}">הסדר שלי</button></div>
   <p class="small muted" style="margin:6px 0 0">גוררים ב-⠿ כדי לשנות סדר. ★ שולח את התשובה הכי טובה לסוף השאלה.${P.omode==="shuffle"?` <button class="link" data-act="reshuffle">ערבוב מחדש</button>`:""}</p>
-  ${qsW.map(({q,i,o})=>`<div class="oq" data-oq="${q.id}" style="--c:${qcol(i)}"><div class="oh"><button class="qedit" data-act="qedit" data-q="${q.id}" title="עריכת השאלה"><i>${i+1}</i><span>${esc(q.text)}</span></button></div>${o.map(gid=>{const g=P.groups.find(x=>x.id===gid),c=g.clips[q.id];
-    return`<div class="orow" data-gid="${gid}"><span class="hd" aria-label="גרירה">⠿</span>${c.thumb?`<img src="${c.thumb}" alt="">`:`<span class="noimg"></span>`}<span class="on">${esc(g.name)}<small>${esc(joinNames(g.kids))} ${mmss(ansLen(c))}</small></span><button class="star" data-act="fav" data-q="${q.id}" data-g="${gid}" aria-label="לסוף">★</button></div>`}).join("")}</div>`).join("")}
+  ${qsW.map(({q,i,o})=>`<div class="oq" data-oq="${q.id}" style="--c:${qcol(i)}"><div class="oh"><button class="qedit" data-act="qedit" data-q="${q.id}" title="עריכת השאלה"><i>${i+1}</i><span>${esc(q.text)}</span></button></div>${o.map(gid=>{const U=unitInfo(q,gid);if(!U)return"";const{g,c,p,i:pi,n}=U;
+    return`<div class="orow" data-gid="${gid}"><span class="hd" aria-label="גרירה">⠿</span>${c.thumb?`<img src="${c.thumb}" alt="">`:`<span class="noimg"></span>`}<span class="on">${esc(g.name)}${n>1?` <b class="part">חלק ${pi+1} מתוך ${n}</b>`:""}<small>${esc(joinNames(g.kids))} ${n>1?mmss(p.b-p.a):mmss(ansLen(c))}</small></span><button class="star" data-act="fav" data-q="${q.id}" data-g="${gid}" aria-label="לסוף">★</button></div>`}).join("")}</div>`).join("")}
   <h3>על המסך</h3>
   <div class="tg" style="padding-bottom:4px"><span>כתובית בתחתית התשובה</span></div><div class="seg"><button data-cap="kids" class="${capMode()==="kids"?"on":""}">שמות הילדים</button><button data-cap="group" class="${capMode()==="group"?"on":""}">שם הקבוצה</button><button data-cap="none" class="${capMode()==="none"?"on":""}">בלי כתובית</button></div>
   <p class="small muted" style="margin:6px 0 4px">${capMode()==="kids"?"קבוצה בלי שמות: בלי כתובית בכלל.":capMode()==="group"?"רק \"קבוצה 1\", \"קבוצה 2\"…":"בלי שמות ובלי מסגרת על התשובות."}</p>
