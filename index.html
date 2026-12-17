@@ -368,6 +368,10 @@ button.athumb{padding:0;cursor:pointer;color:var(--ink);font-family:inherit}.ath
   .dbtns{flex-direction:column;gap:8px}
 }
 .dbtns{display:flex;gap:12px;margin-top:12px}
+.dbtns .btn.work{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink);opacity:1}.dbtns .btn:disabled:not(.work){opacity:.45}
+.dbtns .btn.work::before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid currentColor;border-top-color:transparent;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+#doneMsg{min-height:1.4em;font-weight:700}#doneMsg.ok{color:#0d7a5f}
 .dbtns .btn{flex:1}
 .bbox{width:min(520px,100%);text-align:center;color:#fff}
 .bbox h2{font-size:30px;margin:6px 0}
@@ -1321,17 +1325,26 @@ async function doExport(){unlockAudio();
 function openDone(){if(!last)return;const v=$("#doneVideo");if(v.src)URL.revokeObjectURL(v.src);v.poster=last.cover;v.src=URL.createObjectURL(last.blob);
   $("#doneInfo").textContent=[mmss(last.dur),"⁦"+last.w+"×"+last.h+"⁩",(last.blob.size/1048576).toFixed(1)+" MB",last.ext.toUpperCase()].join(" · ");
   $("#doneMsg").textContent=last.ext!=="mp4"?"הדפדפן הזה יצר WEBM ולא MP4. מייצאים מ-Safari באייפד, או מ-Chrome מעודכן.":IS_IOS?"באייפד: שיתוף ← \"שמירת סרטון\" שומר לתמונות.":"";
+  const sh=canShareVid();$("#shareBtn").hidden=!sh;$("#saveBtn").classList.toggle("pri",!sh);$("#saveBtn").textContent=sh?"הורדת הקובץ":"⬇ שמירת הסרט";
+  if(!sh&&last.ext==="mp4")$("#doneMsg").textContent=IS_ANDROID||IS_IOS?"שומרים את הסרט, ושולחים אותו מהקבצים או מהגלריה.":"במחשב שומרים את הסרט, ושולחים אותו מהתיקייה (וואטסאפ, מייל, דרייב).";
   $("#done").hidden=false}
+function canShareVid(){try{return !!(navigator.canShare&&navigator.share&&last&&navigator.canShare({files:[new File([last.blob.slice(0,16,last.blob.type)],last.name,{type:last.blob.type})]}))}catch(e){return false}}
 $("#doneClose").onclick=()=>{const v=$("#doneVideo");v.pause();$("#done").hidden=true};
 const coarse=()=>matchMedia("(pointer:coarse)").matches;
-async function saveFile(blob,name,msg,mode){msg.textContent="";
-  if(mode==="share"){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});msg.textContent="נשלח.";return}}catch(e){if(e&&e.name==="AbortError"){msg.textContent="השיתוף בוטל.";return}if(e&&e.name==="NotAllowedError"){msg.textContent="השיתוף לא נפתח. לחצו שוב על שיתוף.";return}}
-    msg.textContent="השיתוף לא נתמך בדפדפן הזה, אז שומרים במקום זה."}
+/* every press shows at once that it works (the button stays pressed, with a spinner), and a share that fails says so instead of quietly saving (Gal, 17/12) */
+async function saveFile(blob,name,msg,mode){const btns=[$("#shareBtn"),$("#saveBtn")],me=mode==="share"?btns[0]:btns[1],txt=me.textContent;
+  if(me.disabled)return;btns.forEach(b=>b.disabled=true);me.classList.add("work");me.textContent=mode==="share"?"פותח את השיתוף…":"שומר…";msg.className="small";msg.textContent=mode==="share"?"עוד רגע נפתח חלון השיתוף.":"שומר את הסרט. בסרט ארוך זה לוקח כמה שניות.";
+  const ok=t=>{msg.className="small ok";msg.innerHTML=t};
+  try{await saveFile2(blob,name,msg,mode,ok)}finally{btns.forEach(b=>b.disabled=false);me.classList.remove("work");me.textContent=txt}}
+async function saveFile2(blob,name,msg,mode,ok){
+  if(mode==="share"){try{const f=new File([blob],name,{type:blob.type});await navigator.share({files:[f]});ok("✓ נשלח.");return}
+    catch(e){if(e&&e.name==="AbortError"){msg.textContent="השיתוף בוטל. אפשר ללחוץ שוב.";return}
+      msg.textContent=e&&e.name==="NotAllowedError"?"השיתוף לא נפתח. לוחצים שוב על \"שיתוף ושמירה\".":"השיתוף לא הצליח במכשיר הזה. לוחצים \"הורדת הקובץ\", ושולחים מהקבצים.";return}}
   if(window.showSaveFilePicker&&!coarse()){try{const ext=(name.split(".").pop()||"").toLowerCase(),mime=blob.type.split(";")[0]||"video/mp4";
-      const h=await showSaveFilePicker({suggestedName:name,types:[{description:"וידאו",accept:{[mime]:["."+ext]}}]});const w=await h.createWritable();await w.write(blob);await w.close();msg.textContent="נשמר: "+h.name;return}
+      const h=await showSaveFilePicker({suggestedName:name,types:[{description:"וידאו",accept:{[mime]:["."+ext]}}]});msg.textContent="שומר את הסרט…";const w=await h.createWritable();await w.write(blob);await w.close();ok("✓ נשמר: "+esc(h.name));return}
     catch(e){if(e&&e.name==="AbortError"){msg.textContent="השמירה בוטלה.";return}}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  msg.innerHTML=IS_IOS?"נשמר באפליקציית <b>הקבצים</b> (הורדות). לתמונות עדיף כפתור השיתוף ← <b>\"שמירת סרטון\"</b>.":"נשמר בתיקיית <b>ההורדות</b>, בשם: "+esc(name)}
+  ok(IS_IOS?"✓ נשמר באפליקציית <b>הקבצים</b> (הורדות). לתמונות עדיף כפתור השיתוף ← <b>\"שמירת סרטון\"</b>.":"✓ נשמר בתיקיית <b>ההורדות</b>, בשם: "+esc(name))}
 $("#shareBtn").onclick=()=>{if(last)saveFile(last.blob,last.name,$("#doneMsg"),"share")};
 $("#saveBtn").onclick=()=>{if(last)saveFile(last.blob,last.name,$("#doneMsg"),"save")};
 
